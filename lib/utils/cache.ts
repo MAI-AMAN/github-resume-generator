@@ -71,12 +71,12 @@ export async function setCache<T>(
       create: {
         key,
         value: JSON.stringify(value),
-        tags,
+        tags: tags.length > 0 ? `,${tags.join(',')},` : '',
         expiresAt,
       },
       update: {
         value: JSON.stringify(value),
-        tags,
+        tags: tags.length > 0 ? `,${tags.join(',')},` : '',
         expiresAt,
       },
     });
@@ -109,7 +109,7 @@ export async function deleteCacheByTag(tag: string): Promise<boolean> {
     await prisma.cache.deleteMany({
       where: {
         tags: {
-          has: tag,
+          contains: `,${tag},`,
         },
       },
     });
