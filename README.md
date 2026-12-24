@@ -16,7 +16,7 @@ Portfolio Generator is an AI-powered portfolio generator that automatically crea
 
 ## How It Works
 
-1. **User Input**: Visit the landing page and enter a GitHub username
+1. **User Input**: Add a resume, name, GitHub ID and LinkedIn ID on the landing page. A photo is optional. The resume and photo are read in the browser and are not uploaded
 2. **Data Fetching**: The system fetches profile, repositories, and contribution data from GitHub
 3. **AI Processing**: Groq AI analyzes the profile and generates professional summaries and highlights
 4. **Portfolio Generation**: A complete portfolio page is generated with all sections
@@ -80,7 +80,7 @@ npm run dev
 http://localhost:3000
 ```
 
-Enter a GitHub username on the landing page to generate a portfolio.
+Fill in the form on the landing page to generate a portfolio.
 
 ## Project Structure
 

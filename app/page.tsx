@@ -1,479 +1,201 @@
 "use client"
 
-import { portfolioPath } from "@/templates/catalog"
-import { useState, useEffect, useRef } from "react"
-import { useRouter, usePathname } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent } from "@/components/ui/card"
-import { FaGithub } from "react-icons/fa"
-import { FaMapMarkerAlt, FaBuilding, FaUsers } from "react-icons/fa"
-import { FaStar } from "react-icons/fa"
 import Link from "next/link"
-import { trackEvent } from "@/lib/utils/analytics"
-import { OWNER_URL, REPO_URL, SITE_NAME } from "@/lib/config/site"
-import { useDebounce } from "@/lib/utils/debounce"
+import { PiCheckBold, PiFileText, PiGithubLogo, PiUserSquare, PiXBold } from "react-icons/pi"
 import { GitHubLoginButton } from "@/components/auth/github-login-button"
 import { UserMenu } from "@/components/auth/user-menu"
-import { useSession } from "@/lib/auth-client"
-import type { NormalizedProfile } from "@/types/github"
+import { REPO_URL, SITE_NAME } from "@/lib/config/site"
+import { trackEvent } from "@/lib/utils/analytics"
+import { githubHandle, githubInText, linkedinUrl } from "@/lib/utils/handles"
+import { portfolioPath } from "@/templates/catalog"
+import { localDraft, parseProfile, portrait, readProfile, type Draft } from "@/templates/deck-data"
+import styles from "./landing.module.css"
+
+type Key = "resume" | "name" | "github" | "linkedin" | "photo"
+const order: Key[] = ["resume", "name", "github", "linkedin", "photo"]
+const sections = { about: "About", experience: "Experience", projects: "Projects", skills: "Skills", education: "Education", awards: "Achievements" } as const
+const sectionKeys = Object.keys(sections) as (keyof typeof sections)[]
 
 export default function LandingPage() {
-  const [username, setUsername] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const [previewUser, setPreviewUser] = useState<NormalizedProfile | null>(null)
-  const [isFetchingPreview, setIsFetchingPreview] = useState(false)
-  const [starCount, setStarCount] = useState(0)
-  const [displayedStars, setDisplayedStars] = useState(0)
   const router = useRouter()
-  const pathname = usePathname()
-  const { data: session, isPending: isSessionPending } = useSession()
+  const form = useRef<HTMLFormElement>(null)
+  const [values, setValues] = useState({ name: "", github: "", linkedin: "" })
+  const [resume, setResume] = useState<{ file: string, details: Draft }>()
+  const [photo, setPhoto] = useState<{ file: string, src: string }>()
+  const [errors, setErrors] = useState<Partial<Record<Key, string>>>({})
+  const [busy, setBusy] = useState("")
+  const [avatar, setAvatar] = useState("")
 
+  const handle = githubHandle(values.github)
   useEffect(() => {
-    const fetchStarCount = async () => {
-      try {
-        const response = await fetch('/api/github/stars')
-        if (response.ok) {
-          const data = await response.json()
-          setStarCount(data.stars || 0)
-        }
-      } catch {
-        setStarCount(0)
-      }
-    }
+    if (!handle) return
+    const timer = setTimeout(() => setAvatar(`https://github.com/${handle}.png?size=240`), 600)
+    return () => clearTimeout(timer)
+  }, [handle])
 
-    fetchStarCount()
-  }, [])
+  const fail = (key: Key, message?: string) => setErrors(previous => ({ ...previous, [key]: message }))
 
-  useEffect(() => {
-    if (!session?.user || isSessionPending) {
-      return;
-    }
-
-    if (pathname !== "/") {
-      return;
-    }
-
-    const redirectToPortfolio = async () => {
-      try {
-        const response = await fetch("/api/auth/get-github-username");
-        if (response.ok) {
-          const data = await response.json();
-          if (data.username) {
-            router.push(portfolioPath(data.username, "gallery"));
-          }
-        }
-      } catch {
-      }
-    };
-
-    const timeoutId = setTimeout(() => {
-      redirectToPortfolio();
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [session, isSessionPending, router, pathname])
-
-  useEffect(() => {
-    if (starCount === 0) return
-
-    const duration = 500
-    const steps = 40
-    const increment = starCount / steps
-    const stepDuration = duration / steps
-    let currentStep = 0
-
-    const timer = setInterval(() => {
-      currentStep++
-      const nextValue = Math.min(Math.floor(increment * currentStep), starCount)
-      setDisplayedStars(nextValue)
-
-      if (currentStep >= steps) {
-        setDisplayedStars(starCount)
-        clearInterval(timer)
-      }
-    }, stepDuration)
-
-    return () => clearInterval(timer)
-  }, [starCount])
-
-  const debouncedUsername = useDebounce(username.trim(), 500)
-  const abortControllerRef = useRef<AbortController | null>(null)
-
-  useEffect(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-    }
-
-    if (!debouncedUsername || debouncedUsername.length < 1) {
-      setPreviewUser(null)
-      setIsFetchingPreview(false)
-      return
-    }
-
-    const abortController = new AbortController()
-    abortControllerRef.current = abortController
-
-    setIsFetchingPreview(true)
-
-    const fetchPreview = async () => {
-      try {
-        const response = await fetch(`https://api.github.com/users/${debouncedUsername}`, {
-          headers: {
-            Accept: "application/vnd.github+json",
-          },
-          signal: abortController.signal,
-        })
-
-        if (abortController.signal.aborted) {
-          return
-        }
-
-        if (response.ok) {
-          const data = await response.json()
-          setPreviewUser({
-            username: data.login,
-            name: data.name,
-            bio: data.bio,
-            avatar_url: data.avatar_url,
-            location: data.location,
-            email: data.email,
-            website: data.blog || null,
-            twitter_username: data.twitter_username,
-            company: data.company,
-            followers: data.followers,
-            following: data.following,
-            public_repos: data.public_repos,
-            created_at: data.created_at,
-          })
-        } else {
-          setPreviewUser(null)
-        }
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') {
-          return
-        }
-        setPreviewUser(null)
-      } finally {
-        if (!abortController.signal.aborted) {
-          setIsFetchingPreview(false)
-        }
-      }
-    }
-
-    fetchPreview()
-
-    return () => {
-      abortController.abort()
-    }
-  }, [debouncedUsername])
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!username.trim()) return
-
-    trackEvent('portfolio-generation-started', {
-      username: username.trim(),
-    })
-
-    setIsLoading(true)
-    router.push(portfolioPath(username.trim().replace(/^@/, ""), "gallery"))
+  async function addResume(file: File) {
+    setBusy("Reading resume…")
+    fail("resume")
+    try {
+      const text = await readProfile(file)
+      const details = parseProfile(text)
+      setResume({ file: file.name, details })
+      // Only fill what the person has not typed themselves.
+      const github = githubInText(text)
+      setValues(previous => ({
+        name: previous.name || details.name || "",
+        github: previous.github || github,
+        linkedin: previous.linkedin || details.linkedin?.split("/in/")[1] || "",
+      }))
+      setErrors({})
+    } catch (error) {
+      setResume(undefined)
+      const scanned = error instanceof Error && error.message.startsWith("This scan")
+      fail("resume", scanned ? "This PDF is a scanned image. Export it from your editor as a PDF with selectable text."
+        : error instanceof Error && /^(Choose|Use) /.test(error.message) ? error.message : "This file could not be opened. Try exporting it as a PDF again.")
+    } finally { setBusy("") }
   }
 
+  async function addPhoto(file: File) {
+    setBusy("Preparing photo…")
+    fail("photo")
+    try { setPhoto({ file: file.name, src: await portrait(file) }) }
+    catch (error) { fail("photo", error instanceof Error && error.message.startsWith("Use ") ? error.message : "This photo could not be opened. Try a JPG or PNG.") }
+    finally { setBusy("") }
+  }
+
+  function show(found: Partial<Record<Key, string>>) {
+    setErrors(found)
+    const first = order.find(key => found[key])
+    if (first) form.current?.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus()
+    return !!first
+  }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault()
+    const linkedin = linkedinUrl(values.linkedin)
+    if (show({
+      resume: resume ? undefined : "Add your resume.",
+      name: values.name.trim() ? undefined : "Enter your name.",
+      github: handle ? undefined : "Enter a GitHub username, such as octocat.",
+      linkedin: linkedin ? undefined : "Enter your LinkedIn ID or profile link.",
+    }) || !resume) return
+
+    setBusy("Checking GitHub…")
+    try {
+      // Only a clear "not found" stops the person. A rate limit or outage does not.
+      const found = await fetch(`https://api.github.com/users/${handle}`).catch(() => null)
+      if (found?.status === 404) {
+        show({ github: `GitHub has no user named ${handle}.` })
+        setBusy("")
+        return
+      }
+      const saved = await localDraft(handle)
+      await localDraft(handle, {
+        ...saved, ...resume.details,
+        name: values.name.trim(), linkedin,
+        ...(photo ? { photo: photo.src, x: 50, y: 50, zoom: 1 } : {}),
+      })
+    } catch {
+      show({ resume: "This browser blocked saving your details. Allow site storage, or leave private browsing." })
+      setBusy("")
+      return
+    }
+    trackEvent("portfolio-generation-started")
+    router.push(portfolioPath(handle, "gallery"))
+  }
+
+  const text = (key: "name" | "github" | "linkedin", label: string, placeholder: string, autoComplete: string) => (
+    <div className={styles.field}>
+      <label htmlFor={key}>{label}</label>
+      <input id={key} name={key} value={values[key]} placeholder={placeholder} autoComplete={autoComplete}
+        autoCapitalize={key === "name" ? "words" : "none"} spellCheck={false}
+        aria-invalid={!!errors[key]} aria-describedby={errors[key] ? key + "-error" : undefined}
+        onChange={event => { setValues({ ...values, [key]: event.target.value }); fail(key) }}/>
+      {errors[key] && <p id={key + "-error"} className={styles.error}>{errors[key]}</p>}
+    </div>
+  )
+
+  const file = (key: "resume" | "photo", label: string, empty: string, accept: string, chosen: string | undefined, add: (file: File) => void, clear: () => void) => (
+    <div className={styles.field}>
+      <label htmlFor={key}>{label}</label>
+      <div className={styles.file} data-chosen={!!chosen}>
+        {chosen ? <PiCheckBold aria-hidden/> : key === "resume" ? <PiFileText aria-hidden/> : <PiUserSquare aria-hidden/>}
+        <span>{chosen ?? empty}</span>
+        <input id={key} name={key} type="file" accept={accept} disabled={!!busy}
+          aria-invalid={!!errors[key]} aria-describedby={errors[key] ? key + "-error" : undefined}
+          onChange={event => {
+            const picked = event.target.files?.[0]
+            if (picked) add(picked)
+            event.target.value = ""
+          }}/>
+        {chosen && <button type="button" disabled={!!busy} aria-label={"Remove " + key} onClick={clear}><PiXBold/></button>}
+      </div>
+      {errors[key] && <p id={key + "-error"} className={styles.error}>{errors[key]}</p>}
+    </div>
+  )
+
+  const details = resume?.details
+  const found = sectionKeys.filter(key => details?.[key])
+  const picture = photo?.src || (handle && avatar)
+
   return (
-    <div className="min-h-screen text-foreground flex flex-col">
-      {/* Floating Header */}
-      <header className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-[826px] px-4">
-        <div className="flex w-full flex-row items-center justify-between gap-3 rounded-full border border-white/20 px-3 py-2.5 backdrop-blur-lg bg-white/10 transition-colors duration-1000 md:gap-4 md:px-3.5 md:py-3">
-          <Link href="/" className="flex items-center hover:opacity-80 transition-opacity ml-2.5 md:ml-3">
-            <span className="text-base md:text-xl text-white font-bold whitespace-nowrap">
-              {SITE_NAME}
-            </span>
-          </Link>
+    <div className={styles.page}>
+      <main className={styles.main}>
+        <header className={styles.header}>
+          <Link href="/">{SITE_NAME}</Link>
+          <UserMenu/>
+          <GitHubLoginButton className={styles.signin}/>
+        </header>
 
-          <div className="flex items-center gap-2">
-            <UserMenu />
-            <GitHubLoginButton />
-            <Link
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden md:flex items-center justify-center gap-1.5 outline-none transition-colors border border-transparent text-white px-2.5 py-1.5 rounded-full bg-gray-900 hover:bg-gray-700 active:bg-gray-600 text-xs md:text-sm lg:px-4 lg:py-2.5 lg:text-base tracking-normal whitespace-nowrap cursor-pointer relative group overflow-visible"
-            >
-              <FaGithub className="h-4 w-4 relative z-10 transition-transform group-hover:scale-110" />
-              <span className="relative z-10">GitHub</span>
-              {displayedStars > 0 && (
-                <span className="relative z-10 flex items-center gap-1 text-yellow-400 font-medium">
-                  <FaStar className="h-3 w-3" />
-                  <span className="tabular-nums">{displayedStars.toLocaleString()}</span>
-                </span>
-              )}
-              <FaStar className="absolute h-3 w-3 text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300 -top-1 -right-1 animate-sparkle" />
-              <FaStar className="absolute h-2 w-2 text-yellow-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -bottom-0.5 -left-0.5 animate-sparkle-float" style={{ animationDelay: '0.2s' }} />
-              <FaStar className="absolute h-2.5 w-2.5 text-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500 top-1/2 -left-2 animate-sparkle" style={{ animationDelay: '0.4s' }} />
-              <FaStar className="absolute h-2 w-2 text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500 top-1/2 -right-2 animate-sparkle-float" style={{ animationDelay: '0.6s' }} />
-            </Link>
-            <Link
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="md:hidden flex items-center justify-center gap-1 outline-none transition-colors border border-transparent text-white px-2.5 py-1.5 rounded-full bg-gray-900 hover:bg-gray-700 active:bg-gray-600 text-xs tracking-normal whitespace-nowrap cursor-pointer relative group overflow-visible"
-            >
-              <FaGithub className="h-4 w-4 relative z-10 transition-transform group-hover:scale-110" />
-              {displayedStars > 0 && (
-                <span className="relative z-10 flex items-center gap-0.5 text-yellow-400 text-[10px] font-medium">
-                  <FaStar className="h-2.5 w-2.5" />
-                  <span className="tabular-nums">{displayedStars > 999 ? `${(displayedStars / 1000).toFixed(1)}k` : displayedStars}</span>
-                </span>
-              )}
-              <FaStar className="absolute h-2.5 w-2.5 text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300 -top-1 -right-1 animate-sparkle" />
-              <FaStar className="absolute h-2 w-2 text-yellow-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -bottom-0.5 -left-0.5 animate-sparkle-float" style={{ animationDelay: '0.2s' }} />
-              <FaStar className="absolute h-2 w-2 text-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500 top-1/2 -left-2 animate-sparkle" style={{ animationDelay: '0.4s' }} />
-              <FaStar className="absolute h-2 w-2 text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500 top-1/2 -right-2 animate-sparkle-float" style={{ animationDelay: '0.6s' }} />
-            </Link>
+        <form ref={form} className={styles.form} onSubmit={submit} noValidate>
+          <h1>Turn your resume into a portfolio website</h1>
+          {file("resume", "Resume", "Choose or drop a PDF", ".pdf,.txt", resume?.file, addResume, () => setResume(undefined))}
+          {text("name", "Name", "Maya Rao", "name")}
+          <div className={styles.pair}>
+            {text("github", "GitHub ID", "maya-rao", "off")}
+            {text("linkedin", "LinkedIn ID", "maya-rao", "off")}
           </div>
-        </div>
-      </header>
+          {file("photo", "Photo (optional)", "Choose or drop a photo", "image/jpeg,image/png,image/webp", photo?.file, addPhoto, () => setPhoto(undefined))}
+          <button type="submit" className={styles.submit} disabled={!!busy}>{busy || "Choose a design"}</button>
+          <p className={styles.note}>Your resume and photo stay in this browser.</p>
+          <p className="sr-only" role="status">{busy || (resume ? found.length ? "Resume read. Found " + found.map(key => sections[key]).join(", ") : "Resume read. No sections were recognized." : "")}</p>
+        </form>
 
-      <main className="flex-1">
-        {/* Hero */}
-        <section className="relative mx-auto lg:h-[1127px] h-[800px] md:h-[1000px] min-h-screen w-full">
-          {/* Background Image */}
-          <Image
-            alt="Background image"
-            src="/bg.jpg"
-            fill
-            priority
-            className="absolute inset-0 h-full w-full object-cover blur-[2px] transition-opacity duration-1000 opacity-100"
-            style={{ objectFit: "cover" }}
-          />
-
-          <div className="relative flex min-h-[100dvh] w-full px-5 md:px-[50px] pt-20">
-            <div className="flex w-full items-center justify-center">
-              <div className="flex w-full flex-col items-center justify-center">
-                <div className="z-10 flex w-full max-w-[826px] flex-col items-center justify-center gap-8 md:gap-[50px]">
-                  {/* Logo and Description */}
-                  <div className="flex w-full flex-col items-center justify-center text-center">
-                    <div className="flex flex-col items-center gap-3 md:gap-8">
-                      <div className="flex flex-col items-center gap-3 md:gap-8">
-                        <h1 className="text-5xl md:text-7xl font-bold text-white text-balance">
-                          {SITE_NAME}
-                        </h1>
-                      </div>
-                      <p className="text-base md:text-2xl px-5 md:px-10 font-normal text-white tracking-normal opacity-80 max-w-2xl">
-                        Enter your GitHub username to preview portfolio designs.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Form */}
-                  <div className="max-w-md mx-auto relative group w-full">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
-                    <form onSubmit={handleSubmit} className="relative flex gap-2 p-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg shadow-lg">
-                      <div className="relative flex-1">
-                        <FaGithub className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/70" />
-                        <Input
-                          placeholder="github-username"
-                          className="pl-9 border-0 shadow-none focus-visible:ring-0 bg-transparent h-10 text-white placeholder:text-white/50"
-                          value={username}
-                          onChange={(e) => setUsername(e.target.value)}
-                          disabled={isLoading}
-                        />
-                      </div>
-                      <Button type="submit" className="rounded-3xl" disabled={!username.trim().replace(/^@/, "") || isLoading}>
-                        {isLoading ? "Generating..." : "Generate"}
-                      </Button>
-                    </form>
-                  </div>
-
-                  {/* Preview User Card */}
-                  {previewUser && (
-                    <div className="max-w-md mx-auto pt-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                      <Card className="border-white/20 shadow-lg bg-transparent backdrop-blur-md">
-                        <CardContent className="p-6">
-                          <div className="flex items-start gap-4">
-                            <Image
-                              src={previewUser.avatar_url}
-                              alt={previewUser.username}
-                              width={64}
-                              height={64}
-                              className="rounded-full border-2 border-white/30"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-semibold text-lg truncate text-white">
-                                  {previewUser.name || previewUser.username}
-                                </h3>
-                                {previewUser.name && (
-                                  <span className="text-sm text-white/70 truncate">
-                                    @{previewUser.username}
-                                  </span>
-                                )}
-                              </div>
-                              {previewUser.bio && (
-                                <p className="text-sm text-white/70 line-clamp-2 mb-3">
-                                  {previewUser.bio}
-                                </p>
-                              )}
-                              <div className="flex flex-wrap items-center gap-4 text-xs text-white/70">
-                                {previewUser.location && (
-                                  <div className="flex items-center gap-1">
-                                    <FaMapMarkerAlt className="h-3 w-3" />
-                                    <span>{previewUser.location}</span>
-                                  </div>
-                                )}
-                                {previewUser.company && (
-                                  <div className="flex items-center gap-1">
-                                    <FaBuilding className="h-3 w-3" />
-                                    <span>{previewUser.company}</span>
-                                  </div>
-                                )}
-                                <div className="flex items-center gap-1">
-                                  <FaUsers className="h-3 w-3" />
-                                  <span>{previewUser.followers} followers</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <FaGithub className="h-3 w-3" />
-                                  <span>{previewUser.public_repos} repos</span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  )}
-
-                  {isFetchingPreview && username.trim() && (
-                    <div className="max-w-md mx-auto pt-6 text-center text-sm text-muted-foreground text-white/80">
-                      Checking GitHub profile...
-                    </div>
-                  )}
-
-                  <div className="pt-4 text-sm text-white/80">
-                    <span className="mr-2">Try example:</span>
-                    <button
-                      onClick={() => setUsername("octocat")}
-                      className="underline hover:text-white transition-colors"
-                    >
-                      The Octocat
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <footer className={styles.footer}>
+          <a href={REPO_URL}><PiGithubLogo aria-hidden/>Source code</a>
+          <a href={`${REPO_URL}/issues`}>Report a problem</a>
+          <a href={`${REPO_URL}/blob/main/LICENSE`}>License</a>
+        </footer>
       </main>
 
-      <footer className="relative min-h-[400px] border-t border-border/20 backdrop-blur-xl bg-background/10">
-        <div className="relative z-10 container mx-auto px-4 py-12 md:py-16">
-          <div className="flex flex-wrap justify-between items-start gap-10 md:gap-[40px]">
-            <div className="flex flex-col gap-4">
-              <Link href="/" className="hover:opacity-80 transition-opacity">
-                <span className="text-2xl md:text-3xl text-foreground font-bold">
-                  {SITE_NAME}
-                </span>
-              </Link>
+      <aside className={styles.scene} aria-hidden="true">
+        <Image src="/bg.jpg" alt="" fill priority sizes="(max-width: 960px) 100vw, 55vw"/>
+        <div className={styles.sheet}>
+          <div className={styles.identity}>
+            <div className={styles.portrait}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- local data URL or GitHub redirect */}
+              {picture && <img src={picture} alt="" onError={() => setAvatar("")}/>}
             </div>
-            <div className="flex flex-wrap gap-10 md:gap-[40px]">
-              <div className="flex flex-col gap-4">
-                <h2 className="text-base font-semibold text-foreground">Product</h2>
-                <div className="flex flex-col gap-3">
-                  <Link href="/" className="group">
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      Start building
-                    </h3>
-                  </Link>
-                  <a
-                    href={REPO_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group"
-                  >
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      GitHub
-                    </h3>
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-4">
-                <h2 className="text-base font-semibold text-foreground">Resources</h2>
-                <div className="flex flex-col gap-3">
-                  <a
-                    href={`${REPO_URL}#readme`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group"
-                  >
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      Docs
-                    </h3>
-                  </a>
-                  <a
-                    href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group"
-                  >
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      Contributing
-                    </h3>
-                  </a>
-                  <a
-                    href={`${REPO_URL}/blob/main/IMPLEMENTATION.md`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group"
-                  >
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      Implementation
-                    </h3>
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-4">
-                <h2 className="text-base font-semibold text-foreground">Company</h2>
-                <div className="flex flex-col gap-3">
-                  <a
-                    href={OWNER_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group"
-                  >
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      About
-                    </h3>
-                  </a>
-                  <a
-                    href={`${REPO_URL}/blob/main/LICENSE`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group"
-                  >
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      License
-                    </h3>
-                  </a>
-                  <a
-                    href={`${REPO_URL}/issues`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group"
-                  >
-                    <h3 className="text-sm text-muted-foreground hover:text-foreground transition-colors group-hover:translate-x-1 transition-transform">
-                      Contact
-                    </h3>
-                  </a>
-                </div>
-              </div>
+            <div>
+              <strong data-empty={!values.name.trim()}>{values.name.trim() || "Your name"}</strong>
+              {details?.headline ? <p>{details.headline}</p> : <i style={{ width: "62%" }}/>}
             </div>
           </div>
+          {resume && !found.length && <p className={styles.nothing}>No section headings were recognized in this resume.</p>}
+          {(found.length ? found : resume ? [] : sectionKeys).map((key, index) => (
+            <section key={key} data-found={!!details?.[key]}>
+              <h2>{sections[key]}</h2>
+              {details?.[key] ? <p>{details[key]}</p> : <div>{[94, 100, 58].map((width, line) => <i key={line} style={{ width: width - (index % 4) * 6 + "%" }}/>)}</div>}
+            </section>
+          ))}
         </div>
-      </footer>
+      </aside>
     </div>
   )
 }

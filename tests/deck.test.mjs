@@ -44,3 +44,14 @@ test("Title lines with years, detail labels and http links survive import",()=>{
   assert.equal(data.linkedin,"https://www.linkedin.com/in/alex")
   assert.ok(!JSON.stringify(data).includes("98765"))
 })
+
+test("Skill groups, common headings and contact lines are read correctly",()=>{
+  const data=parseProfile("Maya Rao\nMobile Number: 90000\nAddress: 4 Hill Road\nPune - 411001\nLinkedIn: https://www.linkedin.com/in/maya-rao\nCareer Objective\nI build tools.\nEducation Qualification\nPune University\nTechnical Skills\nLanguages: Python, SQL\nVersion Control: Git\nAchievements & Certifications\nFirst prize\nCo-Curricular Activities\nChess")
+  assert.equal(data.name,"Maya Rao")
+  assert.equal(data.headline,undefined)
+  assert.equal(data.about,"I build tools.")
+  assert.equal(data.education,"Pune University")
+  assert.equal(data.skills,"Python, SQL, Git")
+  assert.equal(data.awards,"First prize")
+  assert.equal(parseProfile("Skills\nGo\nLanguages: English, Hindi").skills,"Go")
+})

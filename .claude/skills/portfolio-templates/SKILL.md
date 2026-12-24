@@ -7,6 +7,8 @@ description: Rules for building, redesigning or reviewing the portfolio template
 
 `product-design-rules` is written mostly for app screens. This file says what differs for a personal portfolio page, and records what has already gone wrong here. Where the two conflict, this file wins inside this repo. Do not edit the installed `product-design-rules` folder: local edits stop its daily update.
 
+**The product is for anyone.** Never design, write or fill in a template for one named person, including the owner. Test with fictional people, a full profile, a GitHub-only profile, and one with long names and no photo.
+
 ## Before designing
 
 1. Say which template is changing. Change one at a time and leave the others visually untouched. Deck comes first; the owner reviews it before the rest.
@@ -50,6 +52,8 @@ description: Rules for building, redesigning or reviewing the portfolio template
 - **Shared styles leak.** `templates.css` styles `.design #work` and similar for every template. Override with the same or higher specificity, then check another template.
 - **Third-party chart sizing.** The contribution calendar runs oldest to newest, so clipping hides the newest weeks. Check that the current month is visible at both widths.
 - **PDF text has no blank lines.** Entries are split by date ranges in `splitEntries`. Add a test with the failing text before changing it.
+- **PDF words arrive in pieces.** Add a space only when there is a real gap, or "MAI-AMAN" becomes "MAI - AMAN" and links break.
+- **"Languages:" under Skills is a skill group**, not a new section.
 - **Date ranges look like phone numbers.** Strip dates before any phone filter.
 - **The export is a second product.** It has its own carousel script and embedded font in `deck-export.ts`. Any change to the project deck must be repeated there and the exported file opened.
 - **Full-page screenshots show a false seam** at one viewport height, because the backdrop is fixed. Confirm by scrolling before calling it a bug.

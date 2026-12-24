@@ -10,14 +10,16 @@ export type Draft = Partial<Record<Field,string>> & {
 }
 
 const headings: Partial<Record<Field, RegExp>> = {
-  about:/^(about( me)?|profile|objective|(professional |career )?summary)$/i,
+  about:/^(about( me)?|profile|(career )?objective|(professional |career )?summary)$/i,
   experience:/^((relevant |professional |work |employment |industry |internship )?(experience|history)|employment|internships?)$/i,
   skills:/^((core |technical |top |key |professional )?skills( and tools)?|technologies|competencies|tools)$/i,
-  education:/^(education(al background)?|academics?|qualifications)$/i,
+  education:/^(education(al)?( background| qualifications?)?|academics?|qualifications)$/i,
   projects:/^((academic |personal |selected |key )?projects?)$/i,
-  awards:/^(honors?(&| and )awards|awards|honors|certifications?|achievements?|accomplishments|publications|licenses & certifications)$/i,
+  awards:/^(honors?|awards?|certifi\w+|achievements?|accomplishments|publications?|licenses?)(\s*(,|&|and)\s*(honors?|awards?|certifi\w+|achievements?|publications?))*$/i,
 }
 const dates=/\b(?:19|20)\d{2}\b\s*(?:[-–—]|to)\s*(?:(?:[a-z]{3,9}\.?|\d{1,2}\/)?\s*(?:19|20)\d{2}\b|present|current|now|ongoing)/i
+// Lines above the first heading that are contact details, not a headline.
+const contact=/^(address|mobile|phone|tel|e-?mail|linkedin|github|leetcode|portfolio|website)\b[^:]{0,12}:|\d{5,}/i
 const bullet=/^[•●▪◦*–-]\s*/
 // Entries render one card per blank-line block, but PDF text has no blank lines.
 // The first entry shows how many title lines sit above each date range.
@@ -56,13 +58,15 @@ export function parseProfile(text:string) {
     const label=line.split(":")[0].trim()
     // "Tools: Go" or "Projects: Built an API" inside a job is a detail, not a new section.
     const detail:boolean=["experience","projects"].includes(key??"")&&/:\s*\S/.test(line)&&/^(tools|technologies|projects?|languages|courses|achievements?|links)$/i.test(label)
-    const match:Field|undefined=detail?undefined:(Object.keys(headings) as Field[]).find(k=>headings[k]?.test(label))
+    // "Languages: Python, SQL" inside skills is a group of skills. "Languages: English" is not.
+    const group:boolean=key==="skills"&&/^[^:]{2,40}:\s*\S/.test(line)&&!/\b(english|hindi|spanish|french|german|mandarin|arabic|portuguese)\b/i.test(line)
+    const match:Field|undefined=detail||group?undefined:(Object.keys(headings) as Field[]).find(k=>headings[k]?.test(label))
     if(match) key=match
-    else if(!detail&&/^(contact( information)?|languages|interests|hobbies|references|declaration|personal details|courses|volunteering|recommendations|links)$/i.test(label)) {key=undefined;continue}
-    const content=match?line.slice(line.indexOf(":")<0?line.length:line.indexOf(":")+1).trim():line
+    else if(!detail&&!group&&/^(contact( information)?|languages|interests|hobbies|references|declaration|personal details|courses|volunteering|recommendations|links|positions? of responsibility|(co|extra)[ -]?curricular.*)$/i.test(label)) {key=undefined;continue}
+    const content=match||group?line.slice(line.indexOf(":")<0?line.length:line.indexOf(":")+1).trim():line
     if(!content || email.test(content)||linkedin.test(content)||/\+?\d[\d ().-]{8,}\d/.test(content.replace(dates,""))) continue
     if(key==="header") {
-      if(!/https?:|github\.com|^(resume|curriculum vitae)$/i.test(content)) header.push(content)
+      if(!/https?:|github\.com|^(resume|curriculum vitae)$/i.test(content)&&!contact.test(content)) header.push(content)
     } else if(key) {
       result[key]=[result[key],content].filter(Boolean).join(key==="skills"?", ":key==="about"?" ":"\n")
     }
@@ -85,21 +89,26 @@ export async function readProfile(file:File) {
     const doc=await task.promise
     if(doc.numPages>25) throw Error("Use a PDF with up to 25 pages.")
     let text=""
+    const links:string[]=[]
     for(let n=1;n<=doc.numPages;n++){
       const page=await doc.getPage(n)
       const {items}=await page.getTextContent()
-      let lastY=0
+      let lastY=0,lastEnd=0,lastHeight=0
       for(const item of items) {
         if(!("str" in item)) continue
-        const y=item.transform[5]
-        if(Math.abs(lastY-y)>4) text+="\n"
-        text+=item.str+(item.hasEOL?"\n":" ")
-        lastY=y
+        const [,,,,x,y]=item.transform
+        // A small vertical shift is a superscript. A word can arrive in several pieces, so only a real gap is a space.
+        if(Math.abs(lastY-y)>Math.max(4,.6*Math.max(lastHeight,item.height))) text+="\n"
+        else if(x-lastEnd>.15*item.height&&!/\s$/.test(text)) text+=" "
+        text+=item.str+(item.hasEOL?"\n":"")
+        lastY=y;lastEnd=x+item.width;lastHeight=item.height
       }
+      // Many resumes put the address behind the word "LinkedIn" or "GitHub".
+      for(const link of await page.getAnnotations()) if(typeof link.url==="string") links.push(link.url)
       text+="\n"
     }
     if(!text.trim()) throw Error("This scan has no readable text. Paste its text below.")
-    return text
+    return links.length?text+"\nLinks\n"+links.join("\n"):text
   } finally { await task.destroy() }
 }
 
