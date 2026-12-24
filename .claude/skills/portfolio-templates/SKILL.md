@@ -16,6 +16,20 @@ description: Rules for building, redesigning or reviewing the portfolio template
 3. Read the owner's saved design bookmarks when asked to use them: `~/Documents/Codex/2026-12-24/new-chat/outputs/x-bookmarks-projects/06-design-ui-and-portfolios.md` and `07-creative-media-motion-and-games.md`. Use techniques, never copy an existing person's portfolio.
 4. Render the page with the real GitHub-only profile first. That is the state most people see, and the emptiest.
 
+## The five new designs (`templates/five/`)
+
+Each makes one argument, and that argument decides the first screen and the reading order. Finishing a design must not change its argument.
+
+| Design | Argument | First screen |
+|---|---|---|
+| Feature | Judge me by one piece of work | The lead project, person as byline |
+| Hello | Meet me before you read about me | Large photo beside the person's own words |
+| Path | See how I got here | Chart of their years, to scale |
+| Proof | Every skill I list, I have used | Skills as display type, evidence beside them |
+| Walkthrough | Let me take you through it | Booklet turned page by page |
+
+They all read one `Person` from `person.ts`, which already removes hidden projects and unshared contact details. Review them at `/layout-drafts/<id>?person=full|github|long` (fictional people in `samples.ts`; remove the route when the designs reach the gallery).
+
 ## What the owner has rejected
 
 - "Very generic", "vibe-coded", "AI slop".

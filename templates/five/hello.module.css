@@ -1,0 +1,366 @@
+.page {
+  min-height: 100dvh;
+  background: #f4f4f4;
+  color: #1a1a1a;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+.photoColumn {
+  width: 100%;
+  background: #d6d6d6;
+}
+
+.photoFrame {
+  position: relative;
+  width: 100%;
+  height: 58dvh;
+  min-height: 300px;
+  overflow: hidden;
+  background: #d6d6d6;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.letterColumn {
+  min-width: 0;
+  padding: 0 1.25rem 4rem;
+}
+
+.noPhoto .letterColumn {
+  max-width: none;
+}
+
+.hero {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-block: 1.75rem 3.5rem;
+}
+
+.noPhoto .hero {
+  min-height: 76dvh;
+  padding-block: 3rem 4rem;
+}
+
+.byline {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  max-width: 65ch;
+  min-width: 0;
+}
+
+.bylineName {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.bylineLocation {
+  font-weight: 400;
+  color: #5c5c5c;
+}
+
+.statement {
+  margin: 0;
+  font-size: var(--statement-size);
+  font-weight: 400;
+  color: #1a1a1a;
+  letter-spacing: -0.03em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.statementShortPhoto {
+  --statement-size: clamp(2rem, 4.4vw, 4rem);
+  line-height: 1.05;
+  max-width: 22ch;
+}
+
+.statementMediumPhoto {
+  --statement-size: clamp(1.625rem, 3.2vw, 2.875rem);
+  line-height: 1.15;
+  max-width: 28ch;
+}
+
+.statementLongPhoto {
+  --statement-size: clamp(1.375rem, 2.2vw, 2.125rem);
+  line-height: 1.2;
+  max-width: 38ch;
+}
+
+.statementShortWide {
+  --statement-size: clamp(3rem, 9.6vw, 10rem);
+  line-height: 0.98;
+  max-width: none;
+}
+
+.statementMediumWide {
+  --statement-size: clamp(1.75rem, 4.5vw, 5rem);
+  line-height: 1.1;
+  max-width: none;
+}
+
+.statementLongWide {
+  --statement-size: clamp(1.375rem, 2.5vw, 2.375rem);
+  line-height: 1.2;
+  max-width: 40ch;
+}
+
+.statementWordGuard {
+  font-size: min(var(--statement-size), max(1.125rem, calc((100vw - 3rem) / (var(--word-len, 24) * 0.58))));
+}
+
+.contactNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin-top: 0.5rem;
+  min-width: 0;
+}
+
+.contactLink {
+  display: inline-block;
+  padding-block: 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-decoration-color: #8d8d8d;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contactLink:hover {
+  text-decoration-color: #1a1a1a;
+}
+
+.letterBody {
+  min-width: 0;
+  max-width: 65ch;
+}
+
+.section {
+  margin-top: clamp(3rem, 7vh, 5rem);
+  min-width: 0;
+}
+
+.section:first-child {
+  margin-top: 0;
+}
+
+.sectionHeading {
+  margin: 0 0 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #5c5c5c;
+}
+
+.entryList,
+.workList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.workList {
+  gap: 1.125rem;
+}
+
+.nowEntry,
+.entry,
+.workItem {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nowRole {
+  margin: 0;
+  font-size: clamp(1.3125rem, 1.8vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: #1a1a1a;
+}
+
+.nowProse {
+  margin: 0;
+  font-size: clamp(1.3125rem, 1.8vw, 1.625rem);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  color: #1a1a1a;
+}
+
+.entryTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+.meta {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #5c5c5c;
+}
+
+.prose {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+.workTitle {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.workLink {
+  display: inline;
+  padding-block: 0.1875rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-decoration-color: #8d8d8d;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.workLink:hover {
+  text-decoration-color: #1a1a1a;
+}
+
+.closing {
+  margin-top: clamp(4rem, 10vh, 6.5rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid #d6d6d6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.closingLink {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-size: clamp(1.625rem, 3.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-decoration-color: #8d8d8d;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 1px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.closingLinkLong {
+  font-size: clamp(1.125rem, 2.4vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.closingLink:hover {
+  text-decoration-color: #1a1a1a;
+}
+
+.signature {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+.page a:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+  .letterColumn {
+    padding-inline: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .withPhoto {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .photoColumn {
+    position: sticky;
+    top: 0;
+  }
+
+  .photoFrame {
+    height: 100dvh;
+  }
+
+  .letterColumn {
+    padding: 0 clamp(2rem, 5vw, 5.5rem) clamp(4.5rem, 10vh, 7.5rem);
+  }
+
+  .noPhoto .letterColumn {
+    padding-inline: clamp(2rem, 4vw, 4rem);
+  }
+
+  /* The letter keeps the column it would have beside a photo. */
+  .noPhoto .letterBody {
+    margin-left: 42%;
+  }
+
+  .hero {
+    min-height: 100dvh;
+    padding-block: clamp(2.5rem, 6vh, 4.5rem);
+  }
+
+  .noPhoto .hero {
+    min-height: 92dvh;
+    padding-block: clamp(3rem, 8vh, 6rem);
+  }
+
+  .statementWordGuard {
+    font-size: min(var(--statement-size), max(1.25rem, calc((56vw - 6rem) / (var(--word-len, 24) * 0.58))));
+  }
+
+  .noPhoto .statementWordGuard {
+    font-size: min(var(--statement-size), max(1.25rem, calc((88vw - 8rem) / (var(--word-len, 24) * 0.58))));
+  }
+}

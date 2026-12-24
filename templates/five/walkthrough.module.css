@@ -1,0 +1,709 @@
+.stage {
+  --ink: #1a1a1a;
+  --muted: #5c5c5c;
+  --ground: #e9e9e9;
+  --left: #ffffff;
+  --right: #f4f4f4;
+  --fill: #d6d6d6;
+  --track: #bdbdbd;
+  --track-hover: #8d8d8d;
+
+  --t-xl: clamp(1.25rem, min(11cqi, calc(84cqi / max(var(--longest, 8), 5) * 1.8)), 4.5rem);
+  --t-lg: clamp(1.375rem, 2.05vw, 1.9rem);
+  --t-md: 1.125rem;
+  --t-sm: 0.875rem;
+
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--ground);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 40px);
+  padding: clamp(16px, 2.5vw, 32px);
+  box-sizing: border-box;
+}
+
+.stage[data-interactive="true"] {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(10px, 1.5vh, 16px);
+  padding: clamp(14px, 2.2vh, 24px) clamp(16px, 2.5vw, 32px) clamp(10px, 1.6vh, 18px);
+}
+
+.booklet {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.stage[data-interactive="true"] .booklet {
+  height: 100%;
+  display: block;
+  position: relative;
+}
+
+.spread {
+  width: 100%;
+  min-width: 0;
+  min-height: min(82dvh, 760px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.stage[data-interactive="true"] .spread {
+  height: 100%;
+  min-height: 0;
+}
+
+.spread[hidden] {
+  display: none;
+}
+
+.page {
+  --page-xl: var(--t-xl);
+  --page-lg: var(--t-lg);
+
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  container-type: inline-size;
+  padding: clamp(28px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.page[data-step-down="true"] {
+  --page-xl: var(--t-lg);
+  --page-lg: var(--t-md);
+}
+
+.leftPage {
+  background: var(--left);
+}
+
+.rightPage {
+  background: var(--right);
+}
+
+.singlePage {
+  background: var(--left);
+  grid-column: 1 / -1;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.cover {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.coverName {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: clamp(20px, 3vw, 44px) clamp(20px, 4vw, 56px) clamp(16px, 2vw, 28px);
+  background: linear-gradient(90deg, var(--left) 50%, var(--right) 50%);
+  font-size: clamp(2rem, min(calc((100vw - 12rem) / (var(--longest, 8) * 0.55)), 28dvh), 18rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.coverLeft {
+  --page-lg: var(--t-lg);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.coverLeft .headline {
+  padding: 0 clamp(20px, 4vw, 56px);
+}
+
+.coverLeft:not(:has(img)) {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 1.75rem;
+}
+
+/* No photo: the contents sit at the foot of the page, in larger type when the list is short. */
+.coverPlain nav {
+  margin-top: auto;
+}
+
+.coverPlain:not(:has(li:nth-child(8))) .tocButton {
+  font-size: var(--page-lg);
+}
+
+.coverBody {
+  gap: 1.25rem;
+  padding-top: 0;
+  padding-bottom: 1.25rem;
+}
+
+.coverHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.displayHeading {
+  margin: 0;
+  font-size: var(--page-xl);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.spreadHeading {
+  margin: 0;
+  font-size: var(--page-lg);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Turning a page moves focus to its heading for screen readers. It is not a control, so it gets no ring. */
+.displayHeading:focus,
+.spreadHeading:focus,
+.coverName:focus {
+  outline: none;
+}
+
+.headline {
+  margin: 0;
+  font-size: var(--page-lg);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  max-width: 38ch;
+  overflow-wrap: anywhere;
+}
+
+.metaText {
+  margin: 0;
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+.tocList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tocButton {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0.35rem 0;
+  min-height: 32px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--t-md);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.tocButton:hover {
+  color: var(--muted);
+}
+
+.tocButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.aboutPage {
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.aboutCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: auto 0;
+  min-width: 0;
+}
+
+.leadParagraph {
+  margin: 0;
+  font-size: var(--page-lg);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  max-width: 42ch;
+  overflow-wrap: anywhere;
+}
+
+.skillsPage {
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.skillsList {
+  list-style: none;
+  margin: auto 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.skillItem {
+  font-size: var(--page-lg);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.jobLeft {
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.jobPlace {
+  margin: 0;
+  font-size: var(--page-lg);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.jobDates {
+  margin: 0;
+  font-size: var(--t-md);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.jobRight {
+  justify-content: center;
+}
+
+.statementList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.5vh, 2.25rem);
+}
+
+.statementItem {
+  font-size: var(--page-lg);
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  max-width: 36ch;
+  overflow-wrap: anywhere;
+}
+
+.projectPage {
+  justify-content: flex-start;
+  gap: 1.25rem;
+}
+
+.projectPageLow {
+  justify-content: flex-end;
+}
+
+.projectBody .bodyParagraph {
+  font-size: var(--page-lg);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  max-width: 38ch;
+}
+
+.singlePage .skillsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.5rem;
+  margin: auto 0 0;
+}
+
+.singlePage .skillItem {
+  font-size: var(--t-xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.projectBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.bodyParagraph {
+  margin: 0;
+  font-size: var(--t-md);
+  line-height: 1.5;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+.projectLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.inlineLink {
+  color: var(--ink);
+  font-size: var(--t-md);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.inlineLink:hover {
+  color: var(--muted);
+}
+
+.inlineLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.entryColumn {
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.entryList {
+  list-style: none;
+  margin: auto 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.entryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.entryTitle {
+  margin: 0;
+  font-size: var(--page-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.contactLeft {
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.contactRight {
+  justify-content: center;
+}
+
+.contactList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.contactLink {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 0;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: clamp(1.125rem, calc(100cqi / (var(--longest, 12) * 0.58)), 3.5rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.contactLink:hover .contactText {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.contactLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.contactText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contactKind {
+  font-size: var(--t-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.controls[hidden] {
+  display: none;
+}
+
+.turnButton {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0.4rem 0.25rem;
+  min-height: 36px;
+  min-width: 44px;
+  font-family: inherit;
+  font-size: var(--t-md);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.turnButton:hover:not(:disabled) {
+  color: var(--muted);
+}
+
+.turnButton:disabled {
+  color: var(--track-hover);
+  cursor: default;
+}
+
+.turnButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.indexWrap {
+  justify-self: center;
+  width: min(40rem, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.indexLabel {
+  margin: 0;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.indexTrack {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.indexTab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  flex: 1 1 0;
+  min-width: 12px;
+  min-height: 28px;
+  padding: 8px 0 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+}
+
+.indexBar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: var(--track);
+}
+
+.indexTab:hover .indexBar {
+  background: var(--track-hover);
+}
+
+.indexTab[aria-current="page"] .indexBar {
+  height: 6px;
+  background: var(--ink);
+}
+
+.indexTab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .stage[data-interactive="true"] {
+    padding: 0;
+    gap: 0;
+  }
+
+  .spread {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .stage[data-interactive="true"] .spread {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .page {
+    height: auto;
+    overflow-y: visible;
+    flex: 0 0 auto;
+    padding: 28px 20px;
+  }
+
+  .coverName {
+    background: var(--left);
+    font-size: clamp(1.25rem, calc((100vw - 40px) / (var(--longest, 8) * 0.57)), 8rem);
+  }
+
+  .coverLeft {
+    flex: 0 0 auto;
+    max-height: 44dvh;
+  }
+
+  .coverLeft:not(:has(img)) {
+    padding-bottom: 24px;
+  }
+
+  .coverPlain:not(:has(li:nth-child(8))) .tocButton {
+    font-size: var(--t-md);
+  }
+
+  .coverBody {
+    padding-top: 24px;
+  }
+
+  .jobRight,
+  .contactRight {
+    justify-content: flex-start;
+  }
+
+  .projectPageLow {
+    justify-content: flex-start;
+  }
+
+  .controls {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.25rem 0.75rem;
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--ground);
+  }
+
+  .indexWrap {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+
+  .prevButton {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .nextButton {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .turnButton,
+  .tocButton,
+  .inlineLink,
+  .indexTab {
+    min-height: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  .turnButton,
+  .tocButton,
+  .inlineLink,
+  .indexTab {
+    min-height: 44px;
+  }
+}

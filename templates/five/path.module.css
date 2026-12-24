@@ -1,0 +1,637 @@
+.page {
+  --size-year: clamp(2rem, 4vw, 3.25rem);
+  --size-name: clamp(
+    1rem,
+    min(4vw + 0.5rem, calc((100vw - 2.5rem) / (var(--longest-word, 6) * 0.62))),
+    2.125rem
+  );
+  --size-body: 1.125rem;
+  --size-meta: 0.875rem;
+
+  min-height: 100dvh;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 400;
+}
+
+.page :is(a, button):focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+/* First screen: header + full-bleed temporal chart */
+
+.firstScreen {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1rem 1rem;
+  min-width: 0;
+}
+
+.photoBox {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #e9e9e9;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--size-name);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.headline {
+  margin: 0.45rem 0 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  color: #5c5c5c;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+.chartSection {
+  padding: 0.75rem 1rem 1.75rem;
+  min-width: 0;
+}
+
+/* Shared bar greys */
+
+.barExperience {
+  background: #1a1a1a;
+  color: #ffffff;
+}
+
+.barWork {
+  background: #d6d6d6;
+  color: #1a1a1a;
+}
+
+.barEducation {
+  background: #8d8d8d;
+  color: #1a1a1a;
+}
+
+/* Desktop horizontal chart */
+
+.desktopChart {
+  display: none;
+}
+
+.desktopPlot {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.5rem 0 1.25rem;
+  border-bottom: 1px solid #bdbdbd;
+}
+
+.gridLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gridLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e9e9e9;
+}
+
+.bandsStack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.bandBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bandLabel {
+  margin: 0;
+  font-size: var(--size-meta);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #5c5c5c;
+}
+
+.bandRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.barRow {
+  position: relative;
+  width: 100%;
+}
+
+.rowExperience {
+  min-height: 64px;
+}
+
+.rowWork {
+  min-height: 28px;
+}
+
+.rowWorkSolo {
+  min-height: clamp(52px, 8vh, 84px);
+}
+
+.rowEducation {
+  min-height: 40px;
+}
+
+.barLink {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #1a1a1a;
+}
+
+.placeLeft {
+  justify-content: flex-end;
+}
+
+.placeRight,
+.placeInside {
+  justify-content: flex-start;
+}
+
+.barShape {
+  position: relative;
+  height: 100%;
+  min-width: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.barExperience.barOpenRight {
+  background: none;
+}
+
+.barExperience.barOpenRight::before {
+  content: "";
+  position: absolute;
+  inset: 0 14px 0 0;
+  background: #1a1a1a;
+}
+
+.barWork.barOpenRight {
+  background: none;
+}
+
+.barWork.barOpenRight::before {
+  content: "";
+  position: absolute;
+  inset: 0 14px 0 0;
+  background: #d6d6d6;
+}
+
+.barEducation.barOpenRight {
+  background: none;
+}
+
+.barEducation.barOpenRight::before {
+  content: "";
+  position: absolute;
+  inset: 0 14px 0 0;
+  background: #8d8d8d;
+}
+
+.openTailRight {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  display: flex;
+  gap: 3px;
+}
+
+.openDash {
+  width: 4px;
+  height: 100%;
+}
+
+.barExperience .openDash {
+  background: #1a1a1a;
+}
+
+.barWork .openDash {
+  background: #d6d6d6;
+}
+
+.barEducation .openDash {
+  background: #8d8d8d;
+}
+
+.barLabelInside {
+  position: relative;
+  z-index: 1;
+  padding: 0 0.625rem;
+  font-size: var(--size-meta);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.barOpenRight .barLabelInside {
+  padding-right: 1.375rem;
+}
+
+.barLabelOutside {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--size-meta);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+.placeRight .barLabelOutside {
+  padding-left: 0.5rem;
+  text-align: left;
+}
+
+.placeLeft .barLabelOutside {
+  padding-right: 0.5rem;
+  text-align: right;
+}
+
+.barLink:hover .barLabelOutside,
+.barLink:hover .barLabelInside {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.desktopAxis {
+  position: relative;
+  height: 1.75rem;
+  margin-top: 0.5rem;
+}
+
+.axisTick {
+  position: absolute;
+  top: 0;
+  font-size: var(--size-meta);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: #5c5c5c;
+  white-space: nowrap;
+}
+
+.axisTickStart {
+  transform: none;
+}
+
+.axisTickCenter {
+  transform: translateX(-50%);
+}
+
+.axisTickEnd {
+  transform: none;
+}
+
+/* Phone chart (< 768px) */
+
+.phoneChart {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.phoneBand {
+  display: flex;
+  flex-direction: column;
+}
+
+.phoneRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.3125rem 0;
+  color: #1a1a1a;
+  text-decoration: none;
+}
+
+.phoneTitle {
+  font-size: var(--size-meta);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.phoneTrack {
+  position: relative;
+  height: 0.75rem;
+  background: #f4f4f4;
+}
+
+.phoneBar {
+  position: absolute;
+  inset-block: 0;
+}
+
+.phoneAxis {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--size-meta);
+  font-variant-numeric: tabular-nums;
+  color: #5c5c5c;
+}
+
+.story {
+  padding: 1.5rem 1rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.yearGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-top: 1px solid #e9e9e9;
+  padding-top: 1.25rem;
+  min-width: 0;
+}
+
+.yearRail {
+  min-width: 0;
+}
+
+.emptyRail {
+  display: none;
+}
+
+.yearHeading {
+  margin: 0;
+  font-size: var(--size-year);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionHeading {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.groupBody {
+  min-width: 0;
+}
+
+.about {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+.entryList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.entryItem {
+  min-width: 0;
+  scroll-margin-top: 2rem;
+}
+
+.entryTitle {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.entryMeta {
+  margin: 0.25rem 0 0;
+  font-size: var(--size-meta);
+  font-weight: 400;
+  line-height: 1.4;
+  color: #5c5c5c;
+  overflow-wrap: anywhere;
+}
+
+.entryBody {
+  margin: 0.5rem 0 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+.bulletList {
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 1.25rem;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 65ch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bulletList li {
+  overflow-wrap: anywhere;
+}
+
+.entryLinks {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.entryLink {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--size-meta);
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .entryLink {
+    min-height: 44px;
+  }
+}
+
+.skillsText {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+.contactLocation {
+  margin: 0 0 0.75rem;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  color: #5c5c5c;
+}
+
+.contactList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 65ch;
+}
+
+.contactLink {
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e9e9e9;
+  color: #1a1a1a;
+  text-decoration: none;
+}
+
+.contactLabel {
+  font-size: var(--size-meta);
+  font-weight: 400;
+  color: #5c5c5c;
+}
+
+.contactValue {
+  font-size: var(--size-body);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.contactLink:hover .contactValue {
+  background: #f4f4f4;
+}
+
+/* Tablet and Desktop (>= 768px) */
+
+@media (min-width: 768px) {
+  .firstScreen {
+    min-height: 100dvh;
+  }
+
+  .header {
+    padding: 1.5rem 2.5rem 1rem;
+  }
+
+  .chartSection {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 2.5rem 1.75rem;
+  }
+
+  .desktopChart {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .phoneChart {
+    display: none;
+  }
+
+  .story {
+    padding: 2rem 2.5rem 5rem;
+    gap: 3rem;
+  }
+
+  .yearGroup {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    padding-top: 1.75rem;
+  }
+
+  .emptyRail {
+    display: block;
+  }
+
+  .yearRail {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+}
+
+/* One band only: its rows share the whole height of the chart. */
+.plotSolo .bandsStack,
+.plotSolo .bandBlock,
+.plotSolo .bandRows {
+  flex: 1;
+}
+
+.plotSolo .barRow {
+  flex: 1;
+  max-height: 7.5rem;
+}

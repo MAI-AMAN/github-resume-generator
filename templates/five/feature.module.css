@@ -1,0 +1,518 @@
+/* Four text sizes (--size-lead, --size-display, --size-large, --size-body) and two weights (400, 600). */
+
+.page {
+  --size-lead: clamp(1.5rem, min(calc((min(100vw, 90rem) - 2 * clamp(1.25rem, 4vw, 3.5rem)) / (var(--longest, 8) * 0.53)), 25svh), 15rem);
+  --size-display: clamp(1.5rem, 2.8vw, 2.25rem);
+  --size-large: clamp(1.125rem, 1.5vw, 1.3125rem);
+  --size-body: 1.0625rem;
+
+  min-height: 100dvh;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+.wide {
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  min-width: 0;
+}
+
+.narrow {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+  min-width: 0;
+}
+
+/* First screen: lead project alone */
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(1.25rem, 3vw, 2rem);
+  padding-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+.leadHeading {
+  margin: 0 0 clamp(1rem, 2.2vw, 1.5rem);
+  min-width: 0;
+}
+
+.leadTitle {
+  display: block;
+  margin: 0;
+  font-size: var(--size-lead);
+  font-weight: 600;
+  padding-bottom: 0.1em;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.byline {
+  display: inline-block;
+  margin-top: 0.65rem;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.4;
+  color: #5c5c5c;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.leadPoster {
+  width: 100%;
+  height: clamp(240px, 46svh, 560px);
+  background: #f4f4f4;
+  overflow: hidden;
+}
+
+.svgWide {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.svgTall {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.svgFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.leadFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  min-width: 0;
+}
+
+.leadText {
+  margin: 0;
+  font-size: var(--size-large);
+  font-weight: 400;
+  line-height: 1.42;
+  max-width: 58ch;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  flex-shrink: 0;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--size-body);
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+.link:hover {
+  color: #5c5c5c;
+}
+
+.link:focus-visible,
+.contactRow:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 3px;
+}
+
+/* Narrow person reading column */
+
+.person {
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.personWithPhoto {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1.5rem 2rem;
+  align-items: start;
+}
+
+.personTextOnly {
+  display: block;
+}
+
+.personCopy {
+  min-width: 0;
+}
+
+.photoBox {
+  width: 8.5rem;
+  aspect-ratio: 4 / 5;
+  background: #e9e9e9;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.headline {
+  margin: 0 0 1rem;
+  font-size: var(--size-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.about {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 65ch;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+/* Without a headline or photo, the bio is all there is, so it takes the headline size. */
+.aboutAlone {
+  font-size: var(--size-display);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Shared sections */
+
+.section {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.sectionHeading {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
+  font-size: var(--size-body);
+  font-weight: 600;
+  color: #5c5c5c;
+}
+
+/* Falling scale work */
+
+.workPair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.workSecond {
+  width: 58%;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  min-width: 0;
+}
+
+.secondPoster {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  background: #f4f4f4;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.secondTitle {
+  margin: 0 0 0.5rem;
+  font-size: var(--size-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+.workThird {
+  width: 34%;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  min-width: 0;
+}
+
+.thirdPoster {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  background: #f4f4f4;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.thirdTitle {
+  margin: 0 0 0.45rem;
+  font-size: var(--size-large);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+.workRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #d6d6d6;
+}
+
+.workRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid #d6d6d6;
+  min-width: 0;
+}
+
+.workRowMain {
+  flex: 1 1 min(100%, 24rem);
+  min-width: 0;
+}
+
+.rowTitle {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+.rowText {
+  margin: 0.25rem 0 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 65ch;
+  color: #5c5c5c;
+  overflow-wrap: anywhere;
+}
+
+/* Quiet two-column career & contact */
+
+.careerStack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr);
+  gap: 0.75rem 2.5rem;
+  align-items: start;
+  min-width: 0;
+}
+
+.colLabel {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #5c5c5c;
+}
+
+.entryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.entry {
+  min-width: 0;
+}
+
+.entryHead {
+  margin-bottom: 0.35rem;
+  min-width: 0;
+}
+
+.entryTitle {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.45;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+.entryMeta {
+  margin: 0.125rem 0 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.45;
+  color: #5c5c5c;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 65ch;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+.textList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+/* Contact */
+
+.contactBody {
+  min-width: 0;
+  max-width: 44rem;
+}
+
+.contactLocation {
+  margin: 0 0 0.75rem;
+  font-size: var(--size-body);
+  font-weight: 400;
+  color: #5c5c5c;
+  overflow-wrap: anywhere;
+}
+
+.contactList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #d6d6d6;
+}
+
+.contactRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid #d6d6d6;
+  color: #1a1a1a;
+  text-decoration: none;
+}
+
+.contactRow:hover .contactValue {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.contactKind {
+  font-size: var(--size-body);
+  font-weight: 400;
+  color: #5c5c5c;
+}
+
+.contactValue {
+  font-size: var(--size-body);
+  font-weight: 600;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Responsive */
+
+@media (min-width: 769px) {
+  .lead {
+    min-height: 100svh;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .workSecond {
+    width: 56%;
+  }
+
+  .workThird {
+    width: 38%;
+  }
+}
+
+@media (max-width: 640px) {
+  .leadPoster {
+    height: clamp(320px, 50svh, 440px);
+  }
+
+  .svgWide {
+    display: none;
+  }
+
+  .svgTall {
+    display: block;
+  }
+
+  .personWithPhoto {
+    grid-template-columns: 1fr;
+  }
+
+  .photoBox {
+    width: 7.5rem;
+  }
+
+  .workSecond,
+  .workThird {
+    width: 100%;
+    max-width: none;
+  }
+
+  .twoCol {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+}
