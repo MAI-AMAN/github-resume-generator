@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {names,toPerson,toSpan,web} from "../templates/five/person.ts"
 import {samples} from "../templates/five/samples.ts"
+import {toChart,toItems} from "../templates/five/path-chart.ts"
 
 test("Dates become spans a chart can draw",()=>{
   const near=(span,from,to)=>{assert.ok(Math.abs(span.from-from)<.01,`from ${span.from}`);to===null?assert.equal(span.to,null):assert.ok(Math.abs(span.to-to)<.01,`to ${span.to}`)}
@@ -53,4 +54,35 @@ test("Only real web addresses become links",()=>{
   const person=toPerson(data,{email:" ",location:" ",linkedin:"linkedin.com/in/maya",share:["email","location"]})
   assert.deepEqual(person.links.map(link=>link.href),["https://github.com/maya-rao-sample","https://linkedin.com/in/maya"])
   assert.equal(person.location,undefined)
+})
+
+test("A repository ends at its last push, and the person's own dates win",()=>{
+  const {data}=samples.github
+  const [repo]=data.projects.featured
+  const one=changes=>toPerson({...data,projects:{...data.projects,featured:[{...repo,created_at:"2020-01-01T00:00:00Z",updated_at:"2026-01-01T00:00:00Z",...changes}]}}).work[0].span
+  assert.ok(Math.abs(one({pushed_at:"2021-01-01T00:00:00Z"}).to-2021)<.05)
+  // A fork can carry a push from before it was made.
+  const fork=one({pushed_at:"2019-01-01T00:00:00Z"})
+  assert.equal(fork.to,fork.from)
+  const own=toPerson({...data,projects:{...data.projects,featured:[repo]}},{entries:{projects:[{title:repo.name,place:"",dates:"2015 - 2016",text:""}]}}).work[0]
+  assert.equal(own.span.from,2015)
+})
+
+test("Bars and their titles never cover each other",()=>{
+  for(const {data,draft} of Object.values(samples)){
+    const chart=toChart(toItems(toPerson(data,draft)),2026.9)
+    for(const group of chart?.bands??[]) for(const a of group.bars){
+      assert.ok(a.left>=0&&a.left+a.width<=100.01,a.title)
+      for(const b of group.bars) if(a!==b&&a.row===b.row) assert.ok(a.left+a.width<=b.left||b.left+b.width<=a.left,`${a.title} and ${b.title}`)
+    }
+  }
+  assert.equal(toChart([],2026.9),null)
+})
+
+test("Skills that differ only by a sign or a script stay apart",()=>{
+  const {data,draft}=samples.many
+  const person=toPerson(data,draft)
+  assert.deepEqual(person.skills,["C","C++","C#","日本語","한국어","हिन्दी","Go"])
+  assert.equal(person.education[0].place,"Pune University")
+  assert.ok(["東京","大阪","C++"].every(title=>person.work.some(item=>item.title===title)))
 })

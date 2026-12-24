@@ -1,518 +1,411 @@
-/* Four text sizes (--size-lead, --size-display, --size-large, --size-body) and two weights (400, 600). */
-
 .page {
-  --size-lead: clamp(1.5rem, min(calc((min(100vw, 90rem) - 2 * clamp(1.25rem, 4vw, 3.5rem)) / (var(--longest, 8) * 0.53)), 25svh), 15rem);
-  --size-display: clamp(1.5rem, 2.8vw, 2.25rem);
-  --size-large: clamp(1.125rem, 1.5vw, 1.3125rem);
-  --size-body: 1.0625rem;
+  --ink: #141414;
+  --quiet: #595959;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --screen: calc(100svh - var(--bar, 0px));
 
-  min-height: 100dvh;
-  background: #ffffff;
-  color: #1a1a1a;
-  font-family: var(--font-geist-sans), sans-serif;
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.5;
+  min-height: var(--screen);
   overflow-x: clip;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1.125rem/1.5 var(--feature-type), sans-serif;
+  overflow-wrap: anywhere;
 }
 
-.page *,
-.page *::before,
-.page *::after {
-  box-sizing: border-box;
+.page :is(h1, h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.wide {
-  width: 100%;
-  max-width: 90rem;
-  margin: 0 auto;
-  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
-  min-width: 0;
+.page :is(h1, h2, h3) {
+  font-weight: 700;
+  text-wrap: balance;
 }
 
-.narrow {
-  width: 100%;
-  max-width: 44rem;
-  margin: 0 auto;
-  padding-inline: clamp(1.25rem, 4vw, 2rem);
-  min-width: 0;
+.page a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
 }
 
-/* First screen: lead project alone */
+.page a:hover {
+  text-decoration-thickness: 4px;
+}
 
+.page a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.page svg {
+  display: block;
+  flex: none;
+}
+
+/* Inks print over each other, so an overlap makes a third colour. */
+.poster,
+.print,
+.foot {
+  isolation: isolate;
+}
+
+.page :is(.poster, .print, .foot) path {
+  mix-blend-mode: multiply;
+}
+
+/* The poster */
 .lead {
   display: flex;
   flex-direction: column;
-  padding-top: clamp(1.25rem, 3vw, 2rem);
-  padding-bottom: clamp(2rem, 5vw, 3.5rem);
 }
 
-.leadHeading {
-  margin: 0 0 clamp(1rem, 2.2vw, 1.5rem);
-  min-width: 0;
+.lead h1 {
+  padding: clamp(1rem, 2.2vw, 2rem) var(--gutter) clamp(1rem, 1.8vw, 1.75rem);
+  font-size: clamp(2.25rem, min(calc((100vw - 2 * var(--gutter)) / (var(--measure) * 0.5)), 31svh), 20rem);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
 }
 
-.leadTitle {
+.lead h1 b {
   display: block;
-  margin: 0;
-  font-size: var(--size-lead);
-  font-weight: 600;
-  padding-bottom: 0.1em;
-  letter-spacing: -0.045em;
-  line-height: 0.92;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
-  min-width: 0;
+  padding-bottom: 0.17em;
 }
 
-.byline {
-  display: inline-block;
-  margin-top: 0.65rem;
-  font-size: var(--size-body);
+.lead h1 span {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
   font-weight: 400;
-  line-height: 1.4;
-  color: #5c5c5c;
-  overflow-wrap: anywhere;
-  max-width: 100%;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 
-.leadPoster {
-  width: 100%;
-  height: clamp(240px, 46svh, 560px);
-  background: #f4f4f4;
+.poster {
+  height: 44svh;
+  min-height: 15rem;
   overflow: hidden;
+  background: #f3f3f3;
 }
 
-.svgWide {
-  display: block;
+.poster svg {
   width: 100%;
   height: 100%;
 }
 
-.svgTall {
+.poster .wide {
   display: none;
-  width: 100%;
-  height: 100%;
 }
 
-.svgFill {
-  display: block;
-  width: 100%;
-  height: 100%;
+.poster path {
+  animation: land 0.75s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--order) * 90ms) both;
 }
 
-.leadFooter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem 2.5rem;
-  padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
-  min-width: 0;
+@keyframes land {
+  from { transform: translateY(105%); }
 }
 
-.leadText {
-  margin: 0;
-  font-size: var(--size-large);
-  font-weight: 400;
-  line-height: 1.42;
-  max-width: 58ch;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
-  min-width: 0;
+@media (prefers-reduced-motion: reduce) {
+  .poster path { animation: none; }
+}
+
+.about {
+  display: grid;
+  gap: 0.75rem 3rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem) var(--gutter) 0;
+}
+
+.about > div:first-child {
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+  line-height: 1.35;
+  max-width: 36em;
+}
+
+.about > div:first-child:empty {
+  display: none;
 }
 
 .links {
   display: flex;
+  gap: 1.5rem;
+}
+
+.links a {
+  padding-block: 0.5rem;
+  font-weight: 700;
+}
+
+.key {
+  display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 0.5rem 1.5rem;
-  flex-shrink: 0;
 }
 
-.link {
-  display: inline-flex;
+.key li {
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  font-size: var(--size-body);
-  font-weight: 600;
-  color: #1a1a1a;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 1px;
+  gap: 0.55rem;
 }
 
-.link:hover {
-  color: #5c5c5c;
+/* Pointing at a tool in the key leaves only its shape in the poster. */
+@media (hover: hover) {
+  .poster path { transition: opacity 0.2s; }
+  .lead:has(.key li:nth-child(1):hover) .poster path:not(:nth-child(1)),
+  .lead:has(.key li:nth-child(2):hover) .poster path:not(:nth-child(2)),
+  .lead:has(.key li:nth-child(3):hover) .poster path:not(:nth-child(3)),
+  .lead:has(.key li:nth-child(4):hover) .poster path:not(:nth-child(4)),
+  .lead:has(.key li:nth-child(5):hover) .poster path:not(:nth-child(5)),
+  .lead:has(.key li:nth-child(6):hover) .poster path:not(:nth-child(6)) { opacity: 0.12; }
 }
 
-.link:focus-visible,
-.contactRow:focus-visible {
-  outline: 2px solid #1a1a1a;
-  outline-offset: 3px;
-}
-
-/* Narrow person reading column */
-
+/* The maker */
 .person {
-  padding-block: clamp(3rem, 7vw, 5.5rem);
-}
-
-.personWithPhoto {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  gap: 1.5rem 2rem;
-  align-items: start;
-}
-
-.personTextOnly {
-  display: block;
-}
-
-.personCopy {
-  min-width: 0;
-}
-
-.photoBox {
-  width: 8.5rem;
-  aspect-ratio: 4 / 5;
-  background: #e9e9e9;
-  overflow: hidden;
-  flex-shrink: 0;
+  gap: 1.5rem 2.5rem;
+  max-width: 58rem;
+  margin-inline: auto;
+  padding: clamp(5rem, 11vw, 10rem) var(--gutter) 0;
 }
 
 .photo {
-  display: block;
+  width: 9rem;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.headline {
-  margin: 0 0 1rem;
-  font-size: var(--size-display);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-.about {
-  margin: 0;
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.5;
-  max-width: 65ch;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
-}
-
-/* Without a headline or photo, the bio is all there is, so it takes the headline size. */
-.aboutAlone {
-  font-size: var(--size-display);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-/* Shared sections */
-
-.section {
-  padding-block: clamp(2.5rem, 6vw, 4.5rem);
-}
-
-.sectionHeading {
-  margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
-  font-size: var(--size-body);
-  font-weight: 600;
-  color: #5c5c5c;
-}
-
-/* Falling scale work */
-
-.workPair {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.workSecond {
-  width: 58%;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  min-width: 0;
-}
-
-.secondPoster {
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  background: #f4f4f4;
-  overflow: hidden;
+.person h2 {
   margin-bottom: 1rem;
-}
-
-.secondTitle {
-  margin: 0 0 0.5rem;
-  font-size: var(--size-display);
-  font-weight: 600;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.05;
   letter-spacing: -0.03em;
-  line-height: 1.06;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
 }
 
-.workThird {
-  width: 34%;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  min-width: 0;
+.person p + p {
+  margin-top: 0.75rem;
 }
 
-.thirdPoster {
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  background: #f4f4f4;
-  overflow: hidden;
-  margin-bottom: 0.75rem;
-}
-
-.thirdTitle {
-  margin: 0 0 0.45rem;
-  font-size: var(--size-large);
-  font-weight: 600;
+.bio {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.12;
   letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
 }
 
-.workRows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid #d6d6d6;
-}
-
-.workRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid #d6d6d6;
-  min-width: 0;
-}
-
-.workRowMain {
-  flex: 1 1 min(100%, 24rem);
-  min-width: 0;
-}
-
-.rowTitle {
-  margin: 0;
-  font-size: var(--size-body);
-  font-weight: 600;
-  line-height: 1.4;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
-}
-
-.rowText {
-  margin: 0.25rem 0 0;
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.5;
-  max-width: 65ch;
-  color: #5c5c5c;
-  overflow-wrap: anywhere;
-}
-
-/* Quiet two-column career & contact */
-
-.careerStack {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2.25rem, 4.5vw, 3.5rem);
-}
-
-.twoCol {
+/* The rest, falling in size */
+.work {
   display: grid;
-  grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr);
-  gap: 0.75rem 2.5rem;
-  align-items: start;
+  gap: clamp(3rem, 5vw, 4.5rem) clamp(2rem, 6vw, 6rem);
+  align-items: end;
+  padding: clamp(5rem, 11vw, 10rem) var(--gutter) 0;
+}
+
+.print {
+  margin-bottom: 1.125rem;
+  overflow: hidden;
+  background: #f3f3f3;
+}
+
+.print svg {
+  width: 100%;
+  height: auto;
+}
+
+.work article {
   min-width: 0;
 }
 
-.colLabel {
-  margin: 0;
-  font-size: var(--size-body);
-  font-weight: 600;
-  line-height: 1.5;
-  color: #5c5c5c;
+.work h2 {
+  margin-bottom: 0.4rem;
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
 }
 
-.entryList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.work article + article h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+}
+
+.work article p {
+  max-width: 34em;
+}
+
+.rows {
+  grid-column: 1 / -1;
+}
+
+.rows li {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 1.125rem;
+  border-top: 1px solid #dcdcdc;
+}
+
+.rows h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.marks {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
 }
 
-.entry {
-  min-width: 0;
+/* The record */
+.records {
+  display: grid;
+  gap: clamp(3rem, 5vw, 4.5rem);
+  padding: clamp(5rem, 9vw, 8rem) var(--gutter) 0;
 }
 
-.entryHead {
-  margin-bottom: 0.35rem;
-  min-width: 0;
+.record {
+  display: grid;
+  gap: 1rem 2rem;
 }
 
-.entryTitle {
-  margin: 0;
-  font-size: var(--size-body);
-  font-weight: 600;
-  line-height: 1.45;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
+.record h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-.entryMeta {
-  margin: 0.125rem 0 0;
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.45;
-  color: #5c5c5c;
-  overflow-wrap: anywhere;
+.record > ul:not(.key) {
+  display: grid;
+  gap: 2rem;
+  max-width: 42rem;
 }
 
-.body {
-  margin: 0;
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.5;
-  max-width: 65ch;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
+.record h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-.textList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  max-width: 65ch;
-  overflow-wrap: anywhere;
+.quiet {
+  margin-bottom: 0.4rem !important;
+  color: var(--quiet);
 }
 
-/* Contact */
-
-.contactBody {
-  min-width: 0;
-  max-width: 44rem;
+/* Contact stands on everything the person uses. */
+.foot {
+  padding-top: clamp(6rem, 12vw, 11rem);
 }
 
-.contactLocation {
-  margin: 0 0 0.75rem;
-  font-size: var(--size-body);
-  font-weight: 400;
-  color: #5c5c5c;
-  overflow-wrap: anywhere;
+.foot > :not(svg) {
+  margin-inline: var(--gutter);
 }
 
-.contactList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid #d6d6d6;
+.foot .first {
+  display: inline-block;
+  padding-block: 0.1em;
+  font-size: clamp(1.25rem, calc((100vw - 2 * var(--gutter)) / (var(--measure) * 0.55)), 7rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.12em;
 }
 
-.contactRow {
+.foot p {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  width: 100%;
-  min-height: 44px;
+  gap: 0 1.75rem;
+  margin-top: 1rem;
+}
+
+.foot p > * {
   padding-block: 0.5rem;
-  border-bottom: 1px solid #d6d6d6;
-  color: #1a1a1a;
-  text-decoration: none;
 }
 
-.contactRow:hover .contactValue {
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.foot svg {
+  width: 100%;
+  height: auto;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  background: #f3f3f3;
 }
 
-.contactKind {
-  font-size: var(--size-body);
-  font-weight: 400;
-  color: #5c5c5c;
-}
-
-.contactValue {
-  font-size: var(--size-body);
-  font-weight: 600;
-  color: #1a1a1a;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-/* Responsive */
-
-@media (min-width: 769px) {
+@media (min-width: 768px) {
   .lead {
-    min-height: 100svh;
-    justify-content: center;
-  }
-}
-
-@media (max-width: 900px) {
-  .workSecond {
-    width: 56%;
+    min-height: var(--screen);
   }
 
-  .workThird {
-    width: 38%;
-  }
-}
-
-@media (max-width: 640px) {
-  .leadPoster {
-    height: clamp(320px, 50svh, 440px);
+  .poster {
+    flex: 1 1 44svh;
+    height: auto;
   }
 
-  .svgWide {
+  .poster .wide {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .poster {
+    position: relative;
+  }
+
+  .poster .tall {
     display: none;
   }
 
-  .svgTall {
+  .about {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-bottom: 1.75rem;
+  }
+
+  .about .key {
+    grid-column: 1 / -1;
+  }
+
+  .person:has(.photo) {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .photo {
+    width: 100%;
+  }
+
+  .work {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+
+  .rows li {
+    grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 2fr) 9.5rem;
+    align-items: baseline;
+  }
+
+  .rows .marks {
+    align-self: start;
+  }
+
+  .rows .links {
+    justify-content: flex-end;
+  }
+
+  .rows .links a {
+    padding-block: 0.125rem;
+  }
+
+  .record {
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+  }
+}
+
+/* A phone held sideways has a wide poster too. */
+@media (max-width: 767px) and (orientation: landscape) {
+  .poster .wide {
     display: block;
   }
 
-  .personWithPhoto {
-    grid-template-columns: 1fr;
-  }
-
-  .photoBox {
-    width: 7.5rem;
-  }
-
-  .workSecond,
-  .workThird {
-    width: 100%;
-    max-width: none;
-  }
-
-  .twoCol {
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
+  .poster .tall {
+    display: none;
   }
 }

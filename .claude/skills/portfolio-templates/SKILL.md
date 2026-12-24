@@ -30,6 +30,10 @@ Each makes one argument, and that argument decides the first screen and the read
 
 **Hello is finished; keep its identity.** One yellow ground (#ffc83d) ending in ink (#161616), Hedvig Letters Serif with its Sans, one weight, and one motif: printed dots. The photo arrives out of dots, one edge stays dissolved, and the foot of the page dissolves into ink without covering the face. No second colour, card or ornament.
 
+**Feature is finished; keep its identity.** White page, ink #141414, Familjen Grotesk, and one system: every tool has one shape and one ink (`forms.tsx`), printed over each other so overlaps make a third colour. The same mark means the same tool in the poster, the rows and the skills. No other colour or ornament, and never a shape that stands for nothing.
+
+**Path is finished; keep its identity.** Deep green #0e3b2e with Gabarito, and three bar colours: orange experience, mint work, lilac education. Everything dated is drawn to scale; the bars open in date order and a slim copy stays pinned to mark the year being read. A repository ends at its last push, never at `updated_at`, which moves with every star.
+
 A finished design is connected in three places: `catalog.ts`, `index.tsx` (through `five/live.tsx`, which loads the saved details), and a cover in `gallery.tsx`.
 
 They all read one `Person` from `person.ts`, which already removes hidden projects and unshared contact details. Review them at `/layout-drafts/<id>?person=full|github|long|sparse` (fictional people in `samples.ts`; remove the route when the designs reach the gallery).

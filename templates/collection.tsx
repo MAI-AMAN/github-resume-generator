@@ -5,7 +5,7 @@ import type { TemplateId } from "./catalog"
 import { Activity, Details, Languages, Project, Stats, Toolbar, WorkTitle } from "./layouts"
 import { ProjectControls } from "./project-controls"
 
-type CollectionId = Exclude<TemplateId, "hello" | "orbital" | "liquid" | "paper">
+type CollectionId = Exclude<TemplateId, "hello" | "feature" | "path" | "orbital" | "liquid" | "paper">
 
 export function NewDesign({ id, ...props }: TemplateProps & { id: CollectionId }) {
   if (id === "deck") return <Deck {...props}/>

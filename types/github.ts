@@ -242,6 +242,8 @@ export interface FeaturedProject {
   language: string | null;
   topics: string[];
   updated_at: string;
+  /** Last push. `updated_at` also moves when someone stars the repository. */
+  pushed_at?: string;
   created_at: string;
   languages?: { [key: string]: number };
   ai_summary?: string;

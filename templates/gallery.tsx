@@ -1,7 +1,9 @@
 "use client"
 
 import { DeckCover } from "./deck"
+import { FeatureCover } from "./five/feature-cover"
 import { HelloCover } from "./five/hello-cover"
+import { PathCover } from "./five/path-cover"
 import Image from "next/image"
 import Link from "next/link"
 import { useRef, useState } from "react"
@@ -12,6 +14,8 @@ import { catalog, portfolioPath, profileCounts, type TemplateId } from "./catalo
 function Cover({ data, id }: { data: PortfolioData, id: TemplateId }) {
   if (id === "deck") return <DeckCover data={data}/>
   if (id === "hello") return <HelloCover data={data}/>
+  if (id === "feature") return <FeatureCover data={data}/>
+  if (id === "path") return <PathCover data={data}/>
   const { profile, projects } = data
   const name = profile.name || profile.username
   const work = projects?.featured.slice(0, 2) ?? []

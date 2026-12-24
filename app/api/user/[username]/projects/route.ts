@@ -7,7 +7,7 @@ import { getSessionUserToken } from '@/lib/utils/github-token';
 import { isOwner } from '@/lib/utils/owner-check';
 
 function getCachedProjects(username: string, userToken?: string | null, isOwnerViewing: boolean = false) {
-  const cacheKey = `github_projects_public_${Settings.GITHUB_TOKEN ? 'graphql' : 'rest'}_${username}`;
+  const cacheKey = `github_projects_pushed_${Settings.GITHUB_TOKEN ? 'graphql' : 'rest'}_${username}`;
   if (isOwnerViewing) return GitHubProjectRanker.getFeatured(username, userToken);
   
   const cachedFn = createCachedFunction(

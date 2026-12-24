@@ -1,0 +1,44 @@
+.cover {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 5%;
+  aspect-ratio: 1.25;
+  padding: 6%;
+  overflow: hidden;
+  background: #0e3b2e;
+  color: #fff;
+  text-align: left;
+}
+
+.cover.cover p {
+  flex: none;
+  max-height: 2em;
+  margin: 0;
+  overflow: hidden;
+  color: inherit;
+  font: 600 10cqw/1 var(--path-type), sans-serif;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.cover > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4cqw;
+  min-height: 0;
+}
+
+.cover > div > div {
+  position: relative;
+  max-height: 14cqw;
+}
+
+.cover i {
+  position: absolute;
+  background: #ff7f50;
+}
+
+.cover i[data-band="work"] { background: #9fe3bd; }
+.cover i[data-band="education"] { background: #c9b8ff; }

@@ -37,7 +37,7 @@ export function toSpan(dates: string): Span | null {
   return { from, to: Math.max(to, from + 1 / 12) }
 }
 
-const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "")
+const key = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}+#]/gu, "")
 const list = (value = "") => value.split(",").map(item => item.trim()).filter(Boolean)
 const unique = (items: string[]) => items.filter((item, index) => items.findIndex(other => key(other) === key(item)) === index)
 const decimal = (iso: string) => { const date = new Date(iso); return date.getUTCFullYear() + date.getUTCMonth() / 12 }
@@ -61,17 +61,18 @@ export function toPerson({ profile, projects }: PortfolioData, draft: Draft = {}
   const own = (draft.entries?.projects ?? []).filter(entry => entry.title.trim())
   const work: Work[] = repos.map(repo => {
     const match = own.find(entry => key(entry.title) === key(repo.name))
+    const from = decimal(repo.created_at)
     return {
       title: match?.title ?? repo.name,
       text: draft.notes?.[repo.url]?.trim() || match?.text || repo.description || "",
       tools: unique([...list(match?.place), ...(repo.language ? [repo.language] : []), ...repo.topics]),
-      dates: match?.dates ?? "", span: { from: decimal(repo.created_at), to: decimal(repo.updated_at) },
+      dates: match?.dates ?? "", span: toSpan(match?.dates ?? "") ?? { from, to: Math.max(from, decimal(repo.pushed_at ?? repo.updated_at)) },
       url: repo.url, live: web(repo.homepage), stars: repo.stars, fromGithub: true,
     }
   })
   for (const entry of own) if (!repos.some(repo => key(repo.name) === key(entry.title)))
     work.push({ title: entry.title, text: entry.text, tools: list(entry.place), dates: entry.dates, span: toSpan(entry.dates), stars: 0, fromGithub: false })
-  const dated = (entries: Entry[] = []) => entries.filter(entry => entry.title.trim() || entry.text.trim()).map(entry => ({ ...entry, span: toSpan(entry.dates) }))
+  const dated = (entries: Entry[] = []) => entries.filter(entry => entry.title.trim() || entry.place.trim() || entry.text.trim()).map(entry => ({ ...entry, span: toSpan(entry.dates) }))
   const links: Person["links"] = [{ label: "GitHub", href: `https://github.com/${profile.username}`, text: profile.username }]
   const linkedin = web(draft.linkedin), website = web(profile.website), email = draft.email?.trim()
   if (linkedin) links.push({ label: "LinkedIn", href: linkedin, text: linkedin.replace(/^.*\/in\//, "").replace(/\/$/, "") })

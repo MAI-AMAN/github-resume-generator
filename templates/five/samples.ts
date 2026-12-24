@@ -58,5 +58,14 @@ export const samples = {
     data: { ...base("sam-lee-sample", "Sam Lee", null), projects: { featured: [], languages: {}, total_stars: 0, total_repos: 0 } },
     draft: { photo, about: "Hello.\nI look after the systems other people rely on, and I like it best when nobody notices.\nBefore this I repaired church organs.", entries: { experience: [{ title: "", place: "", dates: "", text: "Kept the lights on." }] } } as Draft,
   },
+  many: {
+    data: base("many-sample", "Lucía 陳", null),
+    draft: { ...maya, name: "Lucía 陳", skills: "C, C++, C#, 日本語, 한국어, हिन्दी, Go", entries: {
+      ...entries,
+      experience: Array.from({ length: 12 }, (_, index) => ({ title: ["Senior Infrastructure Reliability Engineer for Payments", "ソフトウェアエンジニア", "Donaudampfschifffahrtsgesellschaftskapitän", "Tutor"][index % 4], place: "Somewhere", dates: `${2010 + index} - ${2011 + index + index % 3}`, text: "" })),
+      projects: ["東京", "大阪", "C++", "A compiler that explains every one of its own mistakes"].map((title, index) => ({ title, place: "", dates: `${2014 + index * 3}`, text: "" })),
+      education: [{ title: "", place: "Pune University", dates: "2018 - 2022", text: "" }],
+    } } as Draft,
+  },
 } satisfies Record<string, { data: PortfolioData, draft: Draft }>
 export type SampleId = keyof typeof samples

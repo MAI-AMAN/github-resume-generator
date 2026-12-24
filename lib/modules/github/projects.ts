@@ -204,6 +204,7 @@ export class GitHubProjectRanker {
         language: gqlRepo.primaryLanguage?.name || null,
         topics: gqlRepo.repositoryTopics.nodes.map(node => node.topic.name),
         updated_at: gqlRepo.updatedAt,
+        pushed_at: repo.pushed_at,
         created_at: gqlRepo.createdAt,
         languages,
       };
@@ -219,6 +220,7 @@ export class GitHubProjectRanker {
       language: repo.language,
       topics: repo.topics || [],
       updated_at: repo.updated_at,
+      pushed_at: repo.pushed_at,
       created_at: repo.created_at,
       languages: {},
     };
