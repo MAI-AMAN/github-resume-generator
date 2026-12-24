@@ -1,4 +1,4 @@
-import type { ComponentType } from "react"
+import type { ReactNode } from "react"
 import type { Person } from "./person"
 import { Feature } from "./feature"
 import { Hello } from "./hello"
@@ -15,4 +15,5 @@ export const five = [
   { id: "path", title: "Path", argument: "See how I got here", Design: Path },
   { id: "proof", title: "Proof", argument: "Every skill I list, I have used", Design: Proof },
   { id: "walkthrough", title: "Walkthrough", argument: "Let me take you through it", Design: Walkthrough },
-] satisfies { id: string, title: string, argument: string, Design: ComponentType<DesignProps> }[]
+] as const satisfies { id: string, title: string, argument: string, Design: (props: DesignProps) => ReactNode }[]
+export type FiveId = typeof five[number]["id"]

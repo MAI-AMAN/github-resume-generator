@@ -28,7 +28,11 @@ Each makes one argument, and that argument decides the first screen and the read
 | Proof | Every skill I list, I have used | Skills as display type, evidence beside them |
 | Walkthrough | Let me take you through it | Booklet turned page by page |
 
-They all read one `Person` from `person.ts`, which already removes hidden projects and unshared contact details. Review them at `/layout-drafts/<id>?person=full|github|long` (fictional people in `samples.ts`; remove the route when the designs reach the gallery).
+**Hello is finished; keep its identity.** One yellow ground (#ffc83d) ending in ink (#161616), Hedvig Letters Serif with its Sans, one weight, and one motif: printed dots. The photo arrives out of dots, one edge stays dissolved, and the foot of the page dissolves into ink without covering the face. No second colour, card or ornament.
+
+A finished design is connected in three places: `catalog.ts`, `index.tsx` (through `five/live.tsx`, which loads the saved details), and a cover in `gallery.tsx`.
+
+They all read one `Person` from `person.ts`, which already removes hidden projects and unshared contact details. Review them at `/layout-drafts/<id>?person=full|github|long|sparse` (fictional people in `samples.ts`; remove the route when the designs reach the gallery).
 
 ## What the owner has rejected
 

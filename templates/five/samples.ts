@@ -54,5 +54,9 @@ export const samples = {
       headline: "Principal infrastructure engineer for regulated payment platforms, settlement systems and cross-border reconciliation",
       entries: { ...entries, experience: [{ title: "Principal Infrastructure and Reliability Engineer, Payments", place: "International Settlement and Reconciliation Services Private Limited", dates: "Jun 2023 - Present", text: entries.experience![0].text }, ...entries.experience!.slice(1)] } } as Draft,
   },
+  sparse: {
+    data: { ...base("sam-lee-sample", "Sam Lee", null), projects: { featured: [], languages: {}, total_stars: 0, total_repos: 0 } },
+    draft: { photo, about: "Hello.\nI look after the systems other people rely on, and I like it best when nobody notices.\nBefore this I repaired church organs.", entries: { experience: [{ title: "", place: "", dates: "", text: "Kept the lights on." }] } } as Draft,
+  },
 } satisfies Record<string, { data: PortfolioData, draft: Draft }>
 export type SampleId = keyof typeof samples

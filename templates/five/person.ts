@@ -42,6 +42,16 @@ const list = (value = "") => value.split(",").map(item => item.trim()).filter(Bo
 const unique = (items: string[]) => items.filter((item, index) => items.findIndex(other => key(other) === key(item)) === index)
 const decimal = (iso: string) => { const date = new Date(iso); return date.getUTCFullYear() + date.getUTCMonth() / 12 }
 
+/** A web address that is safe to link to. "example.org" gains https, and anything that is not a web page is dropped. */
+export function web(value?: string | null) {
+  const text = value?.trim()
+  if (!text) return undefined
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(text) ? text : `https://${text}`)
+    return /^https?:$/.test(url.protocol) ? url.href : undefined
+  } catch { return undefined }
+}
+
 /** Everything a design may show. Hidden projects and unshared contact details never get this far. */
 export function toPerson({ profile, projects }: PortfolioData, draft: Draft = {}): Person {
   const share = draft.share ?? []
@@ -56,24 +66,22 @@ export function toPerson({ profile, projects }: PortfolioData, draft: Draft = {}
       text: draft.notes?.[repo.url]?.trim() || match?.text || repo.description || "",
       tools: unique([...list(match?.place), ...(repo.language ? [repo.language] : []), ...repo.topics]),
       dates: match?.dates ?? "", span: { from: decimal(repo.created_at), to: decimal(repo.updated_at) },
-      url: repo.url, live: repo.homepage || undefined, stars: repo.stars, fromGithub: true,
+      url: repo.url, live: web(repo.homepage), stars: repo.stars, fromGithub: true,
     }
   })
   for (const entry of own) if (!repos.some(repo => key(repo.name) === key(entry.title)))
     work.push({ title: entry.title, text: entry.text, tools: list(entry.place), dates: entry.dates, span: toSpan(entry.dates), stars: 0, fromGithub: false })
   const dated = (entries: Entry[] = []) => entries.filter(entry => entry.title.trim() || entry.text.trim()).map(entry => ({ ...entry, span: toSpan(entry.dates) }))
   const links: Person["links"] = [{ label: "GitHub", href: `https://github.com/${profile.username}`, text: profile.username }]
-  if (draft.linkedin) links.push({ label: "LinkedIn", href: draft.linkedin, text: draft.linkedin.replace(/^.*\/in\//, "").replace(/\/$/, "") })
-  if (draft.email && share.includes("email")) links.unshift({ label: "Email", href: `mailto:${draft.email}`, text: draft.email })
-  if (profile.website) {
-    const href = /^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`
-    links.push({ label: "Website", href, text: href.replace(/^https?:\/\/(www\.)?|\/$/g, "") })
-  }
+  const linkedin = web(draft.linkedin), website = web(profile.website), email = draft.email?.trim()
+  if (linkedin) links.push({ label: "LinkedIn", href: linkedin, text: linkedin.replace(/^.*\/in\//, "").replace(/\/$/, "") })
+  if (email && share.includes("email")) links.unshift({ label: "Email", href: `mailto:${email}`, text: email })
+  if (website) links.push({ label: "Website", href: website, text: website.replace(/^https?:\/\/(www\.)?|\/$/g, "") })
   return {
     name: draft.name?.trim() || profile.name || profile.username, username: profile.username,
     headline: draft.headline?.trim() || "", about: draft.about?.trim() || profile.bio || "",
     photo: draft.photo ? { src: draft.photo, x: draft.x, y: draft.y, zoom: draft.zoom } : undefined,
-    avatar: profile.avatar_url, location: share.includes("location") ? draft.location : undefined, links,
+    avatar: profile.avatar_url, location: share.includes("location") ? draft.location?.trim() || undefined : undefined, links,
     jobs: dated(draft.entries?.experience), work, education: dated(draft.entries?.education),
     awards: (draft.entries?.awards ?? []).filter(entry => entry.title.trim() || entry.text.trim()),
     skills: unique(draft.skills ? list(draft.skills) : repos.flatMap(repo => repo.language ? [repo.language] : [])),

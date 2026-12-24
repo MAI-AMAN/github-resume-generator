@@ -1,4 +1,5 @@
 export const catalog = [
+  { id: "hello", title: "Hello", description: "Your photo and your own words come first. The rest reads like a letter." },
   { id: "console", title: "Console", description: "Browse projects like files in a dark developer workspace." },
   { id: "deck", title: "Deck", description: "Pair your GitHub projects with a portrait, resume and LinkedIn profile." },
   { id: "poster", title: "Poster", description: "Oversized lettering and bold, high-contrast project strips." },

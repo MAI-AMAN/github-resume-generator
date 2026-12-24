@@ -1,0 +1,41 @@
+.live {
+  --bar: 48px;
+}
+
+.bar {
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding-inline: 1.25rem;
+  background: #161616;
+  color: #fff;
+  font: 400 0.9375rem/1 var(--font-geist-sans), sans-serif;
+}
+
+.bar a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.bar a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bar a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Shown anyway after a moment, in case scripts are off or storage is slow. */
+.waiting {
+  animation: show 0s 1.2s both;
+}
+
+@keyframes show {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}

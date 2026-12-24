@@ -1,0 +1,49 @@
+.cover {
+  container-type: inline-size;
+  display: flex;
+  aspect-ratio: 1.25;
+  overflow: hidden;
+  background: #ffc83d;
+  color: #161616;
+  text-align: left;
+}
+
+.photo {
+  position: relative;
+  flex: 0 0 46%;
+  overflow: hidden;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0 -1px 0 auto;
+  width: 84px;
+  background: var(--edge-side) 0 0 / 84px 7px repeat-y;
+}
+
+.cover.cover p {
+  color: inherit;
+  align-self: center;
+  display: -webkit-box;
+  max-height: 100%;
+  margin: 0;
+  padding-inline: 6cqw;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  font: 400 6.2cqw/1.1 var(--hello-serif), serif;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.cover.cover .large {
+  font-size: 11cqw;
+  line-height: 1;
+}

@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {names,toPerson,toSpan} from "../templates/five/person.ts"
+import {names,toPerson,toSpan,web} from "../templates/five/person.ts"
 import {samples} from "../templates/five/samples.ts"
 
 test("Dates become spans a chart can draw",()=>{
@@ -42,4 +42,15 @@ test("A skill only counts where it is named",()=>{
   assert.ok(!names("C",entry("Wrote C++ and C#")))
   assert.ok(names("C++",entry("Wrote C++ daily")))
   assert.ok(names("PostgreSQL",{title:"",text:"",tools:["postgresql"]}))
+})
+
+test("Only real web addresses become links",()=>{
+  assert.equal(web("example.org/a"),"https://example.org/a")
+  assert.equal(web(" http://example.org "),"http://example.org/")
+  assert.equal(web("localhost:3000"),"https://localhost:3000/")
+  for(const bad of ["","  ","javascript:alert(1)","data:text/html,x",null,undefined]) assert.equal(web(bad),undefined)
+  const {data}=samples.github
+  const person=toPerson(data,{email:" ",location:" ",linkedin:"linkedin.com/in/maya",share:["email","location"]})
+  assert.deepEqual(person.links.map(link=>link.href),["https://github.com/maya-rao-sample","https://linkedin.com/in/maya"])
+  assert.equal(person.location,undefined)
 })
