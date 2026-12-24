@@ -1,6 +1,6 @@
 ---
 name: portfolio-templates
-description: Rules for building, redesigning or reviewing the portfolio templates in this repo (Deck, Console, Poster, Trail, Mosaic, Orbital, Liquid, Paper), the Deck editor, resume/LinkedIn import and HTML export. Use together with product-design-rules for any change under templates/, components/portfolio/ or the [username] page.
+description: Rules for building, redesigning or reviewing the portfolio templates in this repo (Deck, Console, Poster, Trail, Mosaic, Orbital, Liquid, Paper), the details screen, resume import and HTML export. Use together with product-design-rules for any change under templates/, components/portfolio/ or the [username] page.
 ---
 
 # Portfolio templates
@@ -44,6 +44,8 @@ description: Rules for building, redesigning or reviewing the portfolio template
 
 - Never invent experience, numbers, skills or descriptions. Hide an empty section.
 - Join facts with commas, not middle dots. No all-caps labels.
+- Read jobs, projects, education and awards from `draft.entries`, not the plain-text fields. Those exist only for Deck.
+- Show email and location only when `draft.share` lists them. Use `draft.order`, `draft.hidden` and `draft.notes` for GitHub projects.
 - Owner tools (Templates, Edit, Export) must never reach the exported file.
 - Imported files stay in the browser. The original resume PDF is off by default because it holds private contact details.
 
@@ -68,7 +70,7 @@ Render these four and look at each one: GitHub-only and filled-in, at 1440 and 3
 - [ ] Nothing wider than the viewport, clipped or doubled up (two rules in a row, box in box)
 - [ ] A heading comes before its content on the phone
 - [ ] Links and buttons at least 24px tall
-- [ ] Editor opened, saved, reloaded, and the exported HTML opened on its own
+- [ ] Details screen edited, reloaded, and the exported HTML opened on its own
 - [ ] One other template opened to confirm it did not change
 - [ ] `tsc --noEmit`, `eslint`, `node --test tests/*.mjs` and `next build` pass
 

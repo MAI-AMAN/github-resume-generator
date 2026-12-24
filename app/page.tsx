@@ -98,6 +98,8 @@ export default function LandingPage() {
       const saved = await localDraft(handle)
       await localDraft(handle, {
         ...saved, ...resume.details,
+        // A new resume replaces the entries, and contact details start hidden.
+        entries: undefined, share: saved?.share ?? [],
         name: values.name.trim(), linkedin,
         ...(photo ? { photo: photo.src, x: 50, y: 50, zoom: 1 } : {}),
       })
@@ -107,7 +109,7 @@ export default function LandingPage() {
       return
     }
     trackEvent("portfolio-generation-started")
-    router.push(portfolioPath(handle, "gallery"))
+    router.push(portfolioPath(handle, "details"))
   }
 
   const text = (key: "name" | "github" | "linkedin", label: string, placeholder: string, autoComplete: string) => (
@@ -162,7 +164,7 @@ export default function LandingPage() {
             {text("linkedin", "LinkedIn ID", "maya-rao", "off")}
           </div>
           {file("photo", "Photo (optional)", "Choose or drop a photo", "image/jpeg,image/png,image/webp", photo?.file, addPhoto, () => setPhoto(undefined))}
-          <button type="submit" className={styles.submit} disabled={!!busy}>{busy || "Choose a design"}</button>
+          <button type="submit" className={styles.submit} disabled={!!busy}>{busy || "Check your details"}</button>
           <p className={styles.note}>Your resume and photo stay in this browser.</p>
           <p className="sr-only" role="status">{busy || (resume ? found.length ? "Resume read. Found " + found.map(key => sections[key]).join(", ") : "Resume read. No sections were recognized." : "")}</p>
         </form>

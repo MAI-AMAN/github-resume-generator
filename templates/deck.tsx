@@ -4,7 +4,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { ShareButton } from "@/components/portfolio/share-button"
 import { portfolioPath } from "./catalog"
-import { DeckEditor } from "./deck-editor"
 import { crop, localDraft, type Draft } from "./deck-data"
 import { downloadDeck } from "./deck-export"
 import { useEffect, useRef, useState } from "react"
@@ -73,16 +72,15 @@ export function Deck(props:TemplateProps){
 function PersonalDeck(props: TemplateProps) {
   const { profile:base, projects } = props.data
   const [saved,setSaved]=useState<Draft>()
-  const [editing,edit]=useState(false)
-  const [ready,setReady]=useState(false)
   useEffect(()=>{
     let active=true
-    localDraft(base.username).then(d=>{if(active)setSaved(d)}).catch(()=>{}).finally(()=>{if(active)setReady(true)})
+    localDraft(base.username).then(d=>{if(active)setSaved(d)}).catch(()=>{})
     return ()=>{active=false}
   },[base.username])
   const d=saved??{}
-  const profile={...base,name:d.name??base.name,location:d.location??base.location,email:d.email??base.email,linkedin_url:d.linkedin??base.linkedin_url}
-  const repos = (projects?.featured ?? []).filter(r=>!d.hidden?.includes(r.url)).sort((a,b)=>Number(b.url===d.first)-Number(a.url===d.first))
+  const shows=(key:"email"|"location")=>!d.share||d.share.includes(key)
+  const profile={...base,name:d.name??base.name,location:shows("location")?d.location??base.location:null,email:shows("email")?d.email??base.email:null,linkedin_url:d.linkedin??base.linkedin_url}
+  const repos = (projects?.featured ?? []).filter(r=>!d.hidden?.includes(r.url)).sort((a,b)=>d.order?d.order.indexOf(a.url)-d.order.indexOf(b.url):Number(b.url===d.first)-Number(a.url===d.first))
     .map(r=>({...r,description:d.notes?.[r.url]?.trim()||r.description}))
   const [selected, setSelected] = useState(0)
   const start = useRef<{x:number,y:number} | null>(null)
@@ -109,11 +107,10 @@ function PersonalDeck(props: TemplateProps) {
         </nav>
         <div className="deck-actions">
           <Link href={portfolioPath(profile.username,"gallery")} aria-label="Templates"><LayoutGrid size={17}/><span>Templates</span></Link>
-          <button disabled={!ready} onClick={()=>edit(true)}>Edit Deck</button>
+          <Link href={portfolioPath(profile.username,"details")}>Edit details</Link>
           {saved?<button title="Download a snapshot including visible profile details" onClick={()=>downloadDeck(profile.username).catch(()=>alert("Could not build the file. Reload the page and try again."))}>Export HTML</button>:<ShareButton username={profile.username} template="deck"/>}
         </div>
       </header>
-      {editing&&<DeckEditor data={props.data} initial={saved} close={()=>edit(false)} finish={value=>{setSaved(value);setSelected(0);edit(false)}}/>}
       <section className="deck-intro">
         <div>
           <div className="deck-kicker">{[profile.location,profile.company].filter(Boolean).join(", ")||"On GitHub since "+new Date(profile.created_at).getUTCFullYear()}</div>

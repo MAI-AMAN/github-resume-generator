@@ -11,7 +11,7 @@ export const catalog = [
 
 export type TemplateId = typeof catalog[number]["id"]
 
-export function portfolioPath(username: string, template: TemplateId | "gallery") {
+export function portfolioPath(username: string, template: TemplateId | "gallery" | "details") {
   const path = "/" + encodeURIComponent(username)
   return template === "orbital" ? path : path + "?template=" + template
 }

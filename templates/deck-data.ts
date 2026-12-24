@@ -1,12 +1,12 @@
-export const fields = {
-  name:"Name", headline:"Headline", location:"Location", email:"Email",
-  linkedin:"LinkedIn profile URL", about:"About", experience:"Experience",
-  skills:"Skills", projects:"Additional projects", education:"Education", awards:"Achievements & certifications"
-}
-export type Field = keyof typeof fields
+import type {Entry,EntryKind} from "./entries"
+
+export type Field = "name" | "headline" | "location" | "email" | "linkedin" | "about" | "experience" | "skills" | "projects" | "education" | "awards"
 export type Draft = Partial<Record<Field,string>> & {
   photo?:string, x?:number, y?:number, zoom?:number, resume?:string,
-  hidden?:string[], first?:string, notes?:Record<string,string>
+  hidden?:string[], first?:string, order?:string[], notes?:Record<string,string>,
+  entries?:Partial<Record<EntryKind,Entry[]>>,
+  /** Contact details the person chose to show. Older drafts have no list and show both. */
+  share?:("email"|"location")[]
 }
 
 const headings: Partial<Record<Field, RegExp>> = {
@@ -110,15 +110,6 @@ export async function readProfile(file:File) {
     if(!text.trim()) throw Error("This scan has no readable text. Paste its text below.")
     return links.length?text+"\nLinks\n"+links.join("\n"):text
   } finally { await task.destroy() }
-}
-
-export function fileData(file:File) {
-  return new Promise<string>((resolve,reject)=>{
-    const reader=new FileReader()
-    reader.onload=()=>resolve(String(reader.result))
-    reader.onerror=()=>reject(Error("Could not read the file."))
-    reader.readAsDataURL(file)
-  })
 }
 
 export async function portrait(file:File) {

@@ -1,5 +1,6 @@
 import "./portfolio.css"
 import { PortfolioTemplate } from "@/templates"
+import { DetailsScreen } from "@/templates/details"
 import { Gallery } from "@/templates/gallery"
 import { cache } from "react"
 import { Metadata } from "next"
@@ -106,13 +107,14 @@ export default async function PortfolioPage({ params, searchParams }: PageProps)
   
   const [data, prsByOrg] = await Promise.all([
     fetchPortfolioData(username),
-    template === "gallery" ? [] : fetchPRsByOrg(username),
+    template === "gallery" || template === "details" ? [] : fetchPRsByOrg(username),
   ])
 
   if (!data) {
     notFound()
   }
 
+  if (template === "details") return <DetailsScreen data={data}/>
   if (template === "gallery") return <Gallery data={data}/>
 
   return (

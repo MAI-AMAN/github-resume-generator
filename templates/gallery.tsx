@@ -35,7 +35,7 @@ export function Gallery({ data }: { data: PortfolioData }) {
   const { username, avatar_url } = data.profile
   return (
     <main className="studio">
-      <header><Link href="/"><ArrowLeft size={16}/> Change username</Link>
+      <header><Link href={portfolioPath(username,"details")}><ArrowLeft size={16}/> Edit details</Link>
         <span><Image src={avatar_url} width={32} height={32} unoptimized alt=""/> @{username}</span>
       </header>
       <h1>Choose your portfolio</h1>
