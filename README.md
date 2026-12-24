@@ -1,6 +1,6 @@
-# Foliox
+# Portfolio Generator
 
-Foliox is an AI-powered portfolio generator that automatically creates beautiful developer portfolios from GitHub profiles. It fetches your GitHub data, uses AI to generate professional summaries and highlights, and presents everything in a modern, responsive portfolio website.
+Portfolio Generator is an AI-powered portfolio generator that automatically creates beautiful developer portfolios from GitHub profiles. It fetches your GitHub data, uses AI to generate professional summaries and highlights, and presents everything in a modern, responsive portfolio website.
 
 ## Features
 
@@ -28,38 +28,30 @@ Foliox is an AI-powered portfolio generator that automatically creates beautiful
 
 - Node.js 20 or higher
 - PostgreSQL database
-- Groq API key (get one at [groq.com](https://groq.com))
-- GitHub personal access token (optional, for higher rate limits)
+- Optional Groq API key for AI-written summaries
+- Optional GitHub token for GraphQL enrichment
 
 ### Installation
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/KartikLabhshetwar/foliox
-cd foliox
+git clone https://github.com/MAI-AMAN/github-resume-generator.git
+cd github-resume-generator
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Set up environment variables:
-```bash
-cp .env.example .env.local
-```
-
-Edit `.env.local` with your configuration:
+2. Create a file named `.env` in the project root with your configuration:
 ```env
 # Required
-GROQ_API_KEY=your_groq_api_key_here
 API_KEYS=key1,key2,key3
 DATABASE_URL=postgresql://user:password@host:port/database
 
 # Optional
+GROQ_API_KEY=your_groq_api_key_here
 GITHUB_TOKEN=your_github_token
 GITHUB_CLIENT_ID=your_github_oauth_client_id
 GITHUB_CLIENT_SECRET=your_github_oauth_client_secret
+BETTER_AUTH_SECRET=a_long_random_string
+NEXT_PUBLIC_API_URL=http://localhost:3000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 CACHE_ENABLED=true
 DEFAULT_CACHE_TTL=3600
@@ -67,9 +59,14 @@ DEBUG=false
 NODE_ENV=development
 ```
 
+3. Install the locked dependencies:
+```bash
+npm ci
+```
+
 4. Set up the database:
 ```bash
-npx prisma migrate dev
+npx prisma db push
 npx prisma generate
 ```
 
@@ -88,7 +85,7 @@ Enter a GitHub username on the landing page to generate a portfolio.
 ## Project Structure
 
 ```
-foliox/
+github-resume-generator/
 ├── app/
 │   ├── (portfolio)/
 │   │   └── [username]/
@@ -160,7 +157,7 @@ foliox/
 
 ### Screenshot
 
-- `GET /api/screenshot` - Capture screenshots of websites for project previews
+- `GET /api/screenshot` - (API key required) Capture screenshots of websites for project previews
   - Query parameters:
     - `url` (required): The URL to capture
     - `width` (optional): Viewport width in pixels (default: 1280)
@@ -199,22 +196,26 @@ The application uses PostgreSQL with Prisma ORM. The main models are:
 - **Cache**: Stores cached API responses with expiration times
 - **CustomUrl**: Maps custom URL slugs to GitHub usernames
 
-Run migrations to set up the database:
+Create or update the tables from `prisma/schema.prisma`:
 ```bash
-npx prisma migrate dev
+npx prisma db push
 ```
 
 ## Environment Variables
 
 ### Required
 
-- `GROQ_API_KEY`: Your Groq API key for AI generation
 - `API_KEYS`: Comma-separated list of API keys for authentication
 - `DATABASE_URL`: PostgreSQL connection string
+- `NEXT_PUBLIC_API_URL`: The address the app is served from, with no trailing slash (for example `https://your-site.com`). Pages load their data through it and GitHub sign-in returns to it. Required in production; defaults to `http://localhost:3000`. It is read at build time, so rebuild after changing it.
+- `BETTER_AUTH_SECRET`: A long random string that protects sign-in sessions. Required in production.
 
 ### Optional
 
-- `GITHUB_TOKEN`: GitHub personal access token (increases rate limits and enables private repository access)
+- `GROQ_API_KEY`: Groq API key for AI-written summaries
+- `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`: GitHub OAuth app credentials, needed for sign-in
+- `NEXT_PUBLIC_SITE_URL`: A site address allowed to call the API from the browser
+- `GITHUB_TOKEN`: GitHub personal access token (optional for public profiles, enables GraphQL enrichment)
 - `CACHE_ENABLED`: Enable/disable caching (default: true)
 - `DEFAULT_CACHE_TTL`: Cache time-to-live in seconds (default: 3600)
 - `DEBUG`: Bypass API key authentication (default: false)
@@ -249,10 +250,11 @@ The application uses a database-backed caching system for most endpoints:
 
 1. Push your code to GitHub
 2. Import the project in Vercel
-3. Set all environment variables in the Vercel dashboard
-4. Deploy
+3. Set the environment variables in the Vercel dashboard, including `NEXT_PUBLIC_API_URL` with your production address
+4. Create the database tables once from your computer. Run `npx prisma db push` with `DATABASE_URL` set to the production database
+5. Deploy
 
-The application will automatically run database migrations on first deployment.
+The build does not change the database. Run `npx prisma db push` again whenever `prisma/schema.prisma` changes.
 
 ### Other Platforms
 
@@ -261,7 +263,7 @@ The application can be deployed to any platform that supports Next.js:
 1. Set up a PostgreSQL database
 2. Configure all environment variables
 3. Run `npm run build` to build the application
-4. Run `npx prisma migrate deploy` to apply migrations
+4. Run `npx prisma db push` to create the tables
 5. Start the application with `npm start`
 
 ## Development
@@ -279,17 +281,14 @@ npm run build
 npm start
 ```
 
-### Database Migrations
+### Database Changes
 
-Create a new migration:
+This repository does not include migration files. After editing `prisma/schema.prisma`, update the database directly:
 ```bash
-npx prisma migrate dev --name migration_name
+npx prisma db push
 ```
 
-Apply migrations in production:
-```bash
-npx prisma migrate deploy
-```
+Prisma warns before a change that would lose data. Back up a production database first.
 
 ### Linting
 
@@ -301,7 +300,7 @@ npm run lint
 
 ### Environment Validation Failed
 
-Ensure all required environment variables are set in `.env.local` and that `GROQ_API_KEY`, `API_KEYS`, and `DATABASE_URL` are not empty.
+Ensure all required environment variables are set in `.env` and that `API_KEYS` and `DATABASE_URL` are not empty.
 
 ### Invalid API Key
 
@@ -318,7 +317,7 @@ To enable users to access their private repositories:
 1. **Create a GitHub OAuth App**:
    - Go to GitHub Settings → Developer settings → OAuth Apps
    - Click "New OAuth App"
-   - Set Application name: "Foliox" (or your app name)
+   - Set Application name: "Portfolio Generator" (or your app name)
    - Set Homepage URL: `http://localhost:3000` (or your production URL)
    - Set Authorization callback URL: `http://localhost:3000/api/auth/callback/github` (or your production callback URL)
    - Click "Register application"
@@ -338,14 +337,14 @@ To enable users to access their private repositories:
    - The system uses the user's token to fetch both public and private repos
    - Other users' portfolios will only show public repositories (as expected)
 
-4. **Server-side token (optional)**:
+4. **Server-side token for public portfolios**:
    - You can still set `GITHUB_TOKEN` for server-side operations
    - This is used as a fallback when no user is authenticated
    - Useful for public portfolio generation without user login
 
 ### Database Connection Issues
 
-Verify your `DATABASE_URL` is correct and that the database is accessible. Ensure migrations have been run with `npx prisma migrate dev`.
+Verify your `DATABASE_URL` is correct and that the database is accessible. Ensure the tables exist by running `npx prisma db push`.
 
 ## Documentation
 
@@ -358,4 +357,6 @@ Contributions are welcome. Please feel free to submit a Pull Request.
 
 ## License
 
-GNU General Public License v3.0 - see LICENSE file for details
+GNU General Public License v3.0. See [LICENSE](./LICENSE) for the terms and the original copyright notice.
+
+This is a modified version of an earlier GPL-3.0 project, changed from November 2025 onwards. Modifications are copyright (C) 2025-2026 MAI-AMAN and are released under the same license.

@@ -1,6 +1,6 @@
 import { graphql } from '@octokit/graphql';
 import { Settings } from '@/lib/config/settings';
-import { NormalizedProfile, GitHubGraphQLUser, GitHubMetrics } from '@/types/github';
+import { GitHubUser, NormalizedProfile, GitHubGraphQLUser, GitHubMetrics } from '@/types/github';
 import { parseSocialLinksFromReadme } from '@/lib/utils/readme-parser';
 
 function getGraphQLClient(token: string) {
@@ -352,11 +352,22 @@ export class GitHubProfileFetcher {
   static async fetchUserProfile(username: string, userToken?: string | null): Promise<NormalizedProfile> {
     const token = userToken || Settings.GITHUB_TOKEN;
     if (!token) {
-      throw new Error('GitHub token is required. Please authenticate or set GITHUB_TOKEN in your environment variables.');
+      const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (response.status === 404) throw new Error(`GitHub user ${username} not found`);
+      if (!response.ok) throw new Error(`GitHub profile request failed (HTTP ${response.status})`);
+      const user: GitHubUser = await response.json();
+      const { name, bio, avatar_url, location, email, twitter_username, company,
+        followers, following, public_repos, created_at } = user;
+      return { username: user.login, name, bio, avatar_url, location, email,
+        website: /^https?:\/\//i.test(user.blog ?? '') ? user.blog : null,
+        twitter_username, company, followers, following, public_repos, created_at };
+
     }
 
     const graphqlClient = getGraphQLClient(token);
-    const isAuthenticatedUser = userToken !== null;
+    const isAuthenticatedUser = Boolean(userToken);
     const query = isAuthenticatedUser ? USER_QUERY_ALL : USER_QUERY_PUBLIC;
 
     try {
@@ -474,7 +485,7 @@ export class GitHubProfileFetcher {
     }
 
     const graphqlClient = getGraphQLClient(token);
-    const isAuthenticatedUser = userToken !== null;
+    const isAuthenticatedUser = Boolean(userToken);
     const query = isAuthenticatedUser ? USER_QUERY_ALL : USER_QUERY_PUBLIC;
 
     try {

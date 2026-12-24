@@ -19,7 +19,7 @@ export async function GET(
     return NextResponse.json(profile, { status: 200 });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    if (errorMessage.includes('not found') || errorMessage.includes('Invalid')) {
+    if (errorMessage.includes('not found') || errorMessage.startsWith('Invalid GitHub username')) {
       return NextResponse.json(
         { detail: errorMessage },
         { status: 404 }

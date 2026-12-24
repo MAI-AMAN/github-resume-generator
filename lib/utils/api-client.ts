@@ -41,7 +41,8 @@ export class APIClient {
 
   private async fetch<T>(
     endpoint: string,
-    options?: FetchOptions
+    options?: FetchOptions,
+    required = false
   ): Promise<T | null> {
     try {
       const url = this.getAbsoluteUrl(endpoint)
@@ -54,21 +55,23 @@ export class APIClient {
       })
 
       if (!response.ok) {
+        if (required && response.status !== 404) throw new Error(`Profile service returned HTTP ${response.status}`)
         console.error(`API Error: ${response.status} ${response.statusText}`)
         return null
       }
 
       return await response.json()
     } catch (error) {
+      if (required) throw error
       console.error(`Fetch error for ${endpoint}:`, error)
       return null
     }
   }
 
-  async getProfile(username: string, options?: FetchOptions) {
+  async getProfile(username: string, options?: FetchOptions, required = false) {
     return this.fetch<NormalizedProfile>(
       `/api/user/${username}/profile`,
-      options
+      options, required
     )
   }
 
@@ -98,13 +101,13 @@ export class APIClient {
     options?: FetchOptions
   ): Promise<PortfolioData | null> {
     const [profile, projects, aboutData] = await Promise.allSettled([
-      this.getProfile(username, options),
+      this.getProfile(username, options, true),
       this.getProjects(username, options),
       this.getAbout(username, options),
     ])
 
-    const profileData =
-      profile.status === "fulfilled" ? profile.value : null
+    if (profile.status === "rejected") throw profile.reason
+    const profileData = profile.value
     const projectsData =
       projects.status === "fulfilled" ? projects.value : null
     const about =

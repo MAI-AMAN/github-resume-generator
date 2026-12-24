@@ -74,7 +74,8 @@ export class GitHubRepositoryFetcher {
       const viewerResult = await graphqlWithAuth<{ viewer: { login: string } }>(viewerQuery);
       const authenticatedUsername = viewerResult.viewer.login.toLowerCase();
 
-      if (authenticatedUsername === username.toLowerCase()) {
+      // The server token must never open the private path: this result is public and cached.
+      if (userToken && authenticatedUsername === username.toLowerCase()) {
         const authHeaders: HeadersInit = {
           Accept: 'application/vnd.github.v3+json',
           Authorization: `Bearer ${token}`,
@@ -154,6 +155,7 @@ export class GitHubRepositoryFetcher {
   }
 
   static async fetchPinnedRepositories(username: string): Promise<string[]> {
+    if (!Settings.GITHUB_TOKEN) return [];
     const { graphql } = await import('@octokit/graphql');
     
     const graphqlWithAuth = Settings.GITHUB_TOKEN

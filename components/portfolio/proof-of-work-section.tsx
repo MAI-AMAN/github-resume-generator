@@ -77,7 +77,7 @@ export function ProofOfWorkSection({ username }: ProofOfWorkSectionProps) {
         <Card className="border-border">
           <CardContent className="p-3 sm:p-6 md:p-8 lg:p-10 xl:p-12">
             <div className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <div className={`${isMobile ? "min-w-[600px]" : "w-full"} flex justify-center`}>
+              <div className="w-full flex justify-center">
                 <GitHubCalendar
                   username={username}
                   fontSize={fontSize}

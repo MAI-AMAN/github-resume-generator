@@ -1,5 +1,5 @@
 {
-  "name": "foliox",
+  "name": "github-resume-generator",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -26,6 +26,7 @@
     "date-fns": "^4.1.0",
     "lucide-react": "^0.554.0",
     "next": "16.0.3",
+    "pdfjs-dist": "^5.4.624",
     "pg": "^8.16.3",
     "prisma": "^7.0.0",
     "react": "19.2.0",
@@ -33,6 +34,7 @@
     "react-github-calendar": "^5.0.0",
     "react-icons": "^5.5.0",
     "tailwind-merge": "^3.4.0",
+    "three": "0.186.1",
     "zod": "^4.1.12"
   },
   "devDependencies": {

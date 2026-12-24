@@ -1,3 +1,4 @@
+import { Settings } from '@/lib/config/settings';
 import { GitHubProfileFetcher } from '@/lib/modules/github/fetcher';
 import { AIDescriptionGenerator } from '@/lib/modules/ai/generator';
 import type { NormalizedProfile, AboutData, SEOData } from '@/types/github';
@@ -11,8 +12,10 @@ export async function generatePortfolioProfile(username: string, userToken?: str
   const basicProfile = await GitHubProfileFetcher.fetchUserProfile(username, userToken);
   basicProfile.cached = false;
 
-  const aboutCacheKey = getCacheKey(ABOUT_CACHE_PREFIX, username);
-  const seoCacheKey = getCacheKey(SEO_CACHE_PREFIX, username);
+  const source = Settings.GROQ_API_KEY ? 'groq' : 'fallback';
+  const github = userToken ? 'owner' : Settings.GITHUB_TOKEN ? 'graphql' : 'public';
+  const aboutCacheKey = getCacheKey(ABOUT_CACHE_PREFIX, username, source, github);
+  const seoCacheKey = getCacheKey(SEO_CACHE_PREFIX, username, source, github);
 
   const [cachedAbout, cachedSEO] = await Promise.all([
     getCache<AboutData>(aboutCacheKey),

@@ -11,6 +11,7 @@ export class AIDescriptionGenerator {
   private model = groq('llama-3.3-70b-versatile');
 
   async generateProfileSummary(profile: NormalizedProfile): Promise<AboutData> {
+    if (!Settings.GROQ_API_KEY) return this.generateFallbackSummary(profile);
     try {
       const prompt = this.buildProfilePrompt(profile);
 
@@ -31,6 +32,7 @@ export class AIDescriptionGenerator {
   }
 
   async generateSEOContents(profile: NormalizedProfile): Promise<SEOData> {
+    if (!Settings.GROQ_API_KEY) return this.generateFallbackSEO(profile);
     try {
       const prompt = this.buildSEOPrompt(profile);
 

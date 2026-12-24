@@ -3,7 +3,7 @@ import { generatePortfolioProfile } from '@/lib/services/profile';
 import { CacheOptions, getCache, getCacheKey, setCache } from '@/lib/utils/cache';
 import type { NormalizedProfile } from '@/types/github';
 
-const PROFILE_CACHE_PREFIX = 'github_profile';
+const PROFILE_CACHE_PREFIX = 'github_profile_public';
 
 const buildProfileTags = (username: string, extraTags?: string[]) => {
   const baseTags = ['github_profile', `user:${username}`];
@@ -24,12 +24,13 @@ export async function resolveProfile(
   username: string,
   options: CacheOptions & { userToken?: string | null; isOwner?: boolean } = {}
 ): Promise<CachedProfileResult> {
-  const cacheKey = getCacheKey(PROFILE_CACHE_PREFIX, username);
+  const cacheKey = getCacheKey(PROFILE_CACHE_PREFIX, username,
+    Settings.GROQ_API_KEY ? 'groq' : 'fallback', Settings.GITHUB_TOKEN ? 'graphql' : 'public');
   const tags = buildProfileTags(username, options.tags);
   const ttl = options.ttl ?? Settings.DEFAULT_CACHE_TTL;
 
-  const cachedProfile = await getCache<NormalizedProfile>(cacheKey);
-  if (cachedProfile && !options.isOwner) {
+  const cachedProfile = options.isOwner ? null : await getCache<NormalizedProfile>(cacheKey);
+  if (cachedProfile) {
     const profileWithCacheFlag = {
       ...cachedProfile,
       cached: true as const,
@@ -45,7 +46,9 @@ export async function resolveProfile(
   const freshProfile = await generatePortfolioProfile(username, tokenToUse);
   const profileToCache = { ...freshProfile, cached: false };
 
-  await setCache(cacheKey, profileToCache, { ttl, tags });
+  if (!options.isOwner) {
+    await setCache(cacheKey, profileToCache, { ttl, tags });
+  }
 
   return {
     profile: profileToCache,

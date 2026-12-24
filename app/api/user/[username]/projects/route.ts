@@ -1,3 +1,4 @@
+import { Settings } from '@/lib/config/settings';
 import { NextRequest, NextResponse } from 'next/server';
 import { GitHubProjectRanker } from '@/lib/modules/github/projects';
 import { verifyUsername } from '@/lib/utils/user';
@@ -6,11 +7,11 @@ import { getSessionUserToken } from '@/lib/utils/github-token';
 import { isOwner } from '@/lib/utils/owner-check';
 
 function getCachedProjects(username: string, userToken?: string | null, isOwnerViewing: boolean = false) {
-  const cacheKey = `github_projects_${username}`;
-  const tokenToUse = isOwnerViewing ? userToken : null;
+  const cacheKey = `github_projects_public_${Settings.GITHUB_TOKEN ? 'graphql' : 'rest'}_${username}`;
+  if (isOwnerViewing) return GitHubProjectRanker.getFeatured(username, userToken);
   
   const cachedFn = createCachedFunction(
-    () => GitHubProjectRanker.getFeatured(username, tokenToUse),
+    () => GitHubProjectRanker.getFeatured(username, null),
     [cacheKey, username],
     {
       ttl: 3600,
