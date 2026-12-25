@@ -39,7 +39,7 @@ export function toSpan(dates: string): Span | null {
 
 const key = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}+#]/gu, "")
 const list = (value = "") => value.split(",").map(item => item.trim()).filter(Boolean)
-const unique = (items: string[]) => items.filter((item, index) => items.findIndex(other => key(other) === key(item)) === index)
+export const unique = (items: string[]) => items.filter((item, index) => items.findIndex(other => key(other) === key(item)) === index)
 const decimal = (iso: string) => { const date = new Date(iso); return date.getUTCFullYear() + date.getUTCMonth() / 12 }
 
 /** A web address that is safe to link to. "example.org" gains https, and anything that is not a web page is dropped. */

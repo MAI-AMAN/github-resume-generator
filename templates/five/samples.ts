@@ -60,7 +60,7 @@ export const samples = {
   },
   many: {
     data: base("many-sample", "Lucía 陳", null),
-    draft: { ...maya, name: "Lucía 陳", skills: "C, C++, C#, 日本語, 한국어, हिन्दी, Go", entries: {
+    draft: { ...maya, name: "Lucía 陳", skills: "C, C++, C#, 日本語, 한국어, हिन्दी, Go, Shell, TypeScript, Python, PostgreSQL, Kafka, React, cli, Payments, Tutor, Engineer, Reliability, Infrastructure, Raft, Slow phones, Refund policies, Mismatch, Leaders, Dry run", entries: {
       ...entries,
       experience: Array.from({ length: 12 }, (_, index) => ({ title: ["Senior Infrastructure Reliability Engineer for Payments", "ソフトウェアエンジニア", "Donaudampfschifffahrtsgesellschaftskapitän", "Tutor"][index % 4], place: "Somewhere", dates: `${2010 + index} - ${2011 + index + index % 3}`, text: "" })),
       projects: ["東京", "大阪", "C++", "A compiler that explains every one of its own mistakes"].map((title, index) => ({ title, place: "", dates: `${2014 + index * 3}`, text: "" })),

@@ -34,6 +34,10 @@ Each makes one argument, and that argument decides the first screen and the read
 
 **Path is finished; keep its identity.** Deep green #0e3b2e with Gabarito, and three bar colours: orange experience, mint work, lilac education. Everything dated is drawn to scale; the bars open in date order and a slim copy stays pinned to mark the year being read. A repository ends at its last push, never at `updated_at`, which moves with every star.
 
+**Proof is finished; keep its identity.** Pink #ff9ec7 and ink, Archivo in its narrow width, and one rule: white means proven. The chosen skill gets a white marker stroke wherever it was used, and its evidence sits on a white sheet, where the stroke is pink. A skill nothing else mentions is only listed under "Also used"; never invent evidence for it.
+
+**Walkthrough is finished; keep its identity.** A booklet set in Besley, one coloured paper per part (red cover and contact, sky about and records, white jobs, navy work), the name printed across the fold, and pages that turn around it. The coloured page edges are the index. One screen tall, no page scroll. Page Up and Page Down work because presentation remotes send them. Tailwind's reset forces `[hidden]` to `display: none !important`, so spreads use `data-away`.
+
 A finished design is connected in three places: `catalog.ts`, `index.tsx` (through `five/live.tsx`, which loads the saved details), and a cover in `gallery.tsx`.
 
 They all read one `Person` from `person.ts`, which already removes hidden projects and unshared contact details. Review them at `/layout-drafts/<id>?person=full|github|long|sparse` (fictional people in `samples.ts`; remove the route when the designs reach the gallery).

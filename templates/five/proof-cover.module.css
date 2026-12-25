@@ -1,0 +1,30 @@
+.cover {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  aspect-ratio: 1.25;
+  padding: 5%;
+  overflow: hidden;
+  background: #ff9ec7;
+  color: #161616;
+  text-align: left;
+}
+
+.cover.cover p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.2em;
+  max-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: inherit;
+  font: 700 calc(var(--size) * 1cqi)/0.98 var(--proof-type), sans-serif;
+  font-stretch: 72%;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.cover [data-on] {
+  padding: 0 0.08em 0.06em;
+  background: #fff;
+}

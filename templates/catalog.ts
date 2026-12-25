@@ -2,6 +2,8 @@ export const catalog = [
   { id: "hello", title: "Hello", description: "Your photo and your own words come first. The rest reads like a letter." },
   { id: "feature", title: "Feature", description: "Your best project fills the page as a poster, printed from the tools you built it with." },
   { id: "path", title: "Path", description: "Every job, project and degree on one chart, drawn to scale." },
+  { id: "proof", title: "Proof", description: "Your skills fill the screen. Choose one to see the jobs and projects where you used it." },
+  { id: "walkthrough", title: "Walkthrough", description: "A booklet for interviews and calls. Turn the pages while you talk." },
   { id: "console", title: "Console", description: "Browse projects like files in a dark developer workspace." },
   { id: "deck", title: "Deck", description: "Pair your GitHub projects with a portrait, resume and LinkedIn profile." },
   { id: "poster", title: "Poster", description: "Oversized lettering and bold, high-contrast project strips." },

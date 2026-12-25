@@ -3,6 +3,8 @@ import assert from "node:assert/strict"
 import {names,toPerson,toSpan,web} from "../templates/five/person.ts"
 import {samples} from "../templates/five/samples.ts"
 import {toChart,toItems} from "../templates/five/path-chart.ts"
+import {split,toEvidence} from "../templates/five/evidence.ts"
+import {toSpreads} from "../templates/five/booklet.ts"
 
 test("Dates become spans a chart can draw",()=>{
   const near=(span,from,to)=>{assert.ok(Math.abs(span.from-from)<.01,`from ${span.from}`);to===null?assert.equal(span.to,null):assert.ok(Math.abs(span.to-to)<.01,`to ${span.to}`)}
@@ -82,7 +84,28 @@ test("Bars and their titles never cover each other",()=>{
 test("Skills that differ only by a sign or a script stay apart",()=>{
   const {data,draft}=samples.many
   const person=toPerson(data,draft)
-  assert.deepEqual(person.skills,["C","C++","C#","日本語","한국어","हिन्दी","Go"])
+  assert.deepEqual(person.skills.slice(0,7),["C","C++","C#","日本語","한국어","हिन्दी","Go"])
   assert.equal(person.education[0].place,"Pune University")
   assert.ok(["東京","大阪","C++"].every(title=>person.work.some(item=>item.title===title)))
+})
+
+test("Every shown skill has evidence, and only the skill itself is marked",()=>{
+  const {data,draft}=samples.full
+  const {proven,rest,first}=toEvidence(toPerson(data,draft))
+  assert.equal(first.skill,"Go")
+  assert.ok(proven.every(({items})=>items.length))
+  assert.deepEqual(rest,["Kubernetes","Redis","Terraform","gRPC"])
+  assert.deepEqual(split("Go is good, Google is not. Go","Go").filter((_,index)=>index%2),["Go","Go"])
+  assert.deepEqual(split("C++ and C","C").filter((_,index)=>index%2),["C"])
+})
+
+test("The booklet tells everything once and always has a cover and a contact page",()=>{
+  for(const {data,draft} of Object.values(samples)){
+    const person=toPerson(data,draft),spreads=toSpreads(person)
+    assert.equal(spreads[0].kind,"cover")
+    assert.equal(spreads.at(-1).kind,"contact")
+    assert.equal(new Set(spreads.map(spread=>spread.id)).size,spreads.length)
+    assert.equal(spreads.flatMap(spread=>spread.pair??[]).length,person.work.length)
+    assert.equal(spreads.filter(spread=>spread.kind==="job").length,person.jobs.length)
+  }
 })

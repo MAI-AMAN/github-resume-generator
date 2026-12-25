@@ -17,7 +17,7 @@ const designs = { orbital: GlassPortfolio, liquid: Liquid, paper: Paper }
 
 export function PortfolioTemplate({ template, ...props }: TemplateProps & { template?: string }) {
   const id = catalog.find(item => item.id === template)?.id ?? "orbital"
-  if (id === "hello" || id === "feature" || id === "path") return <LiveDesign id={id} data={props.data}/>
+  if (id === "hello" || id === "feature" || id === "path" || id === "proof" || id === "walkthrough") return <LiveDesign id={id} data={props.data}/>
   if (id !== "orbital" && id !== "liquid" && id !== "paper") return <NewDesign id={id} {...props}/>
   const Design = designs[id]
   return <Design {...props}/>

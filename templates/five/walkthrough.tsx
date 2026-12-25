@@ -1,672 +1,266 @@
 "use client"
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-  type TouchEvent,
-} from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode, type TouchEvent } from "react"
+import { Besley } from "next/font/google"
+import type { Entry } from "../entries"
 import { crop } from "../deck-data"
 import type { DesignProps } from "."
-import type { Entry } from "../entries"
-import type { Job, Person, Work } from "./person"
+import { coverLine, toSpreads, type Group, type Spread } from "./booklet"
+import type { Person, Work } from "./person"
+import { setHash, useHash } from "./use-hash"
 import styles from "./walkthrough.module.css"
 
-type TurnTrigger = "button" | "keyboard" | "swipe" | "hash"
+export const besley = Besley({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], variable: "--walk-type" })
 
-type SpreadData =
-  | { id: string, subject: string, tocLabel: string, accessibleLabel: string, kind: "cover" }
-  | { id: string, subject: string, tocLabel: string, accessibleLabel: string, kind: "about", single: boolean }
-  | { id: string, subject: string, tocLabel: string, accessibleLabel: string, kind: "job", job: Job, single: boolean }
-  | { id: string, subject: string, tocLabel: string, accessibleLabel: string, kind: "work", pair: [Work] | [Work, Work], single: boolean }
-  | { id: string, subject: string, tocLabel: string, accessibleLabel: string, kind: "credentials", single: boolean }
-  | { id: string, subject: string, tocLabel: string, accessibleLabel: string, kind: "contact" }
+const never = () => () => {}
+const lines = (text: string) => text.split("\n").map(line => line.trim()).filter(Boolean)
+const longest = (text: string) => Math.max(4, ...text.split(/[\s/-]+/).map(word => word.length))
+/** Letters on the widest line: one line for a short name, about two for a long one. */
+export const measure = (name: string) => name.length <= 16 ? Math.max(name.length, 5) : Math.max(longest(name), Math.ceil(name.length / 2) + 2)
+const size = (count: number) => ({ "--longest": count }) as CSSProperties
 
-const emptySubscribe = () => () => {}
-const useIsHydrated = () => useSyncExternalStore(emptySubscribe, () => true, () => false)
+function fit(box: HTMLElement | null) {
+  if (!box) return
+  delete box.dataset.step
+  for (const step of ["1", "2"]) if (box.clientHeight && box.scrollHeight > box.clientHeight + 1) box.dataset.step = step
+}
 
-const hashListeners = new Set<() => void>()
+/** One side of a spread. When its words do not fit, the type goes down a size first; only then does the page scroll. */
+function Page({ children, className = "" }: { children: ReactNode, className?: string }) {
+  const page = useRef<HTMLDivElement>(null)
+  // Also after each render, because the saved details arrive after the page does.
+  useLayoutEffect(() => fit(page.current))
+  useEffect(() => {
+    const again = () => fit(page.current)
+    const observer = new ResizeObserver(again)
+    observer.observe(page.current!)
+    document.fonts.ready.then(again)
+    return () => observer.disconnect()
+  }, [])
+  return <div ref={page} className={`${styles.page} ${className}`}>{children}</div>
+}
 
-function subscribeHash(listener: () => void) {
-  hashListeners.add(listener)
-  const notify = () => listener()
-  window.addEventListener("hashchange", notify)
-  window.addEventListener("popstate", notify)
-  return () => {
-    hashListeners.delete(listener)
-    window.removeEventListener("hashchange", notify)
-    window.removeEventListener("popstate", notify)
+function Title({ children, as: Tag = "h2" }: { children: string, as?: "h2" | "h3" }) {
+  return <Tag className={styles.title} style={size(longest(children))} tabIndex={-1}>{children}</Tag>
+}
+
+function Text({ text }: { text: string }) {
+  return lines(text).map((line, index) => <p key={index}>{line}</p>)
+}
+
+function Details({ work }: { work: Work }) {
+  const facts = [work.tools.join(", "), work.dates].filter(Boolean)
+  return <div className={styles.body}>
+    <div className={styles.lead}><Text text={work.text}/></div>
+    {facts.map(fact => <p key={fact}>{fact}</p>)}
+    {(work.live || work.url) && <p className={styles.links}>
+      {work.live && <a href={work.live} aria-label={`Open ${work.title}`}>Open</a>}
+      {work.url && <a href={work.url} aria-label={`Source of ${work.title}`}>Source</a>}
+    </p>}
+  </div>
+}
+
+function Entries({ entries }: { entries: Entry[] }) {
+  return <ul className={styles.entries}>{entries.map((entry, index) => {
+    const about = [entry.title && entry.place, entry.dates].filter(Boolean).join(", ")
+    const title = entry.title || entry.place
+    return <li key={index}>
+      {title && <h3>{title}</h3>}
+      {about && <p>{about}</p>}
+      <Text text={entry.text}/>
+    </li>
+  })}</ul>
+}
+
+const Records = ({ group, as }: { group: Group, as?: "h3" }) => <Page><Title as={as}>{group.title}</Title><Entries entries={group.entries}/></Page>
+const Skills = ({ skills }: { skills: string[] }) => <ul className={styles.skills}>{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+
+function Pages({ spread, person, contents }: { spread: Spread, person: Person, contents: ReactNode }) {
+  const line = coverLine(person)
+  switch (spread.kind) {
+    case "cover": {
+      const name = <span style={size(measure(person.name))}>{person.name}</span>
+      // The name runs across the fold, so each page carries its own half of it.
+      return <>
+        <Page className={styles.cover}>
+          <h1 className={styles.name} tabIndex={-1}>{name}</h1>
+          {person.photo
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <div className={styles.photo}><img src={person.photo.src} alt={person.name} style={crop({ ...person.photo, y: person.photo.y ?? 25 })}/></div>
+            : line && <p className={styles.headline}>{line}</p>}
+        </Page>
+        <Page className={styles.cover}>
+          <div className={`${styles.name} ${styles.half}`} aria-hidden="true">{name}</div>
+          <div className={styles.inside}>
+            {person.photo && line && <p className={styles.headline}>{line}</p>}
+            {contents}
+          </div>
+        </Page>
+      </>
+    }
+    case "about": {
+      const both = spread.subject === "About" && person.skills.length > 0
+      return <>
+        <Page><Title>{spread.subject}</Title>{both && <div className={styles.lead}><Text text={person.about}/></div>}</Page>
+        <Page>{both && <Title as="h3">Skills</Title>}{person.skills.length > 0 ? <Skills skills={person.skills}/> : <div className={styles.lead}><Text text={person.about}/></div>}</Page>
+      </>
+    }
+    case "job": {
+      const { title, place, dates, text } = spread.job
+      const about = [title && place, dates].filter(Boolean)
+      const facts = <div className={styles.lead}>{about.map(fact => <p key={fact}>{fact}</p>)}</div>
+      return <>
+        <Page><Title>{title || place || spread.subject}</Title>{text && facts}</Page>
+        <Page>{text ? <ul className={styles.points}>{lines(text).map((line, index) => <li key={index}>{line}</li>)}</ul> : facts}</Page>
+      </>
+    }
+    case "work": {
+      const [first, second] = spread.pair
+      return <>
+        <Page><Title>{first.title}</Title>{second && <Details work={first}/>}</Page>
+        <Page>{second && <Title as="h3">{second.title}</Title>}<Details work={second ?? first}/></Page>
+      </>
+    }
+    case "records":
+      return spread.right
+        ? <><Records group={spread.left}/><Records group={spread.right} as="h3"/></>
+        : <><Page><Title>{spread.left.title}</Title></Page><Page><Entries entries={spread.left.entries}/></Page></>
+    case "contact":
+      return <>
+        <Page><Title>Contact</Title>{person.location && <div className={styles.lead}><p>{person.location}</p></div>}</Page>
+        <Page><ul className={styles.contact}>{person.links.map(link => <li key={link.href}>
+          <span>{link.label}</span>
+          <a href={link.href} style={size(link.text.length)}>{link.text}</a>
+        </li>)}</ul></Page>
+      </>
   }
 }
 
-function getHashSnapshot() {
-  return window.location.hash.replace(/^#/, "")
-}
-
-function writeHash(id: string) {
-  const next = `#${id}`
-  if (window.location.hash !== next) {
-    window.history.replaceState(null, "", next)
+/** Turns one leaf around the fold: the old page lifts to the middle, then the new one comes down from it. */
+function turn(from: HTMLElement, to: HTMLElement, forward: boolean) {
+  const [oldLeft, oldRight] = from.children as unknown as HTMLElement[]
+  const [newLeft, newRight] = to.children as unknown as HTMLElement[]
+  if (matchMedia("(max-width: 767px)").matches) {
+    from.dataset.turning = ""
+    to.style.zIndex = "4"
+    const slide = to.animate([{ transform: `translateX(${forward ? 100 : -100}%)` }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" })
+    const stop = () => {
+      slide.onfinish = null
+      slide.cancel()
+      to.style.zIndex = ""
+      delete from.dataset.turning
+    }
+    slide.onfinish = stop
+    return stop
   }
-  hashListeners.forEach(listener => listener())
-}
-
-const lines = (text: string) =>
-  text.split("\n").map(line => line.trim()).filter(Boolean)
-
-function longestWord(text: string, splitHyphens = true) {
-  const parts = text.trim().split(splitHyphens ? /[\s/-]+/ : /[\s/]+/).filter(Boolean)
-  return parts.length ? Math.max(...parts.map(part => part.length)) : 1
-}
-
-function wordStyle(count: number): CSSProperties {
-  return { "--longest": count } as CSSProperties
-}
-
-/** With no photo or headline, a short bio opens the cover instead of getting its own spread. */
-const coverBio = (person: Person) => !person.photo && !person.headline && person.about.length <= 160 ? person.about : ""
-
-function buildSpreads(person: Person): SpreadData[] {
-  const spreads: SpreadData[] = [
-    {
-      id: "cover",
-      subject: "Cover",
-      tocLabel: "Cover",
-      accessibleLabel: `Cover, ${person.name}`,
-      kind: "cover",
-    },
+  const lift = forward ? oldRight : oldLeft, land = forward ? newLeft : newRight
+  const angle = (degrees: number) => `perspective(2600px) rotateY(${degrees}deg)`
+  const end = forward ? -90 : 90
+  from.dataset.turning = ""
+  lift.style.cssText = `z-index: 3; transform-origin: ${forward ? "left" : "right"} center`
+  land.style.cssText = `z-index: 3; transform-origin: ${forward ? "right" : "left"} center`
+  // Until the new page comes down, the old one beside it stays in view.
+  const under = forward ? oldLeft : oldRight
+  under.style.zIndex = "2"
+  const moves = [
+    lift.animate([{ transform: angle(0), filter: "none" }, { transform: angle(end), filter: "brightness(0.72)" }], { duration: 230, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "forwards" }),
+    land.animate([{ transform: angle(-end), filter: "brightness(0.72)" }, { transform: angle(0), filter: "none" }], { duration: 300, delay: 230, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "backwards" }),
   ]
-
-  const hasAbout = Boolean(person.about.trim()) && !coverBio(person)
-  const hasSkills = person.skills.length > 0
-  if (hasAbout || hasSkills) {
-    const subject = hasAbout ? "About" : "Skills"
-    const accessibleLabel = hasAbout && hasSkills ? "About and Skills" : subject
-    spreads.push({
-      id: "about",
-      subject,
-      tocLabel: subject,
-      accessibleLabel,
-      kind: "about",
-      single: !(hasAbout && hasSkills),
-    })
+  const finish = () => {
+    moves.forEach(move => { move.onfinish = null; move.cancel() })
+    for (const page of [lift, land, under]) page.style.cssText = ""
+    delete from.dataset.turning
   }
-
-  person.jobs.forEach((job, index) => {
-    const label = [job.title, job.place].filter(Boolean).join(", ") || "Experience"
-    spreads.push({
-      id: person.jobs.length === 1 ? "experience" : `experience-${index + 1}`,
-      subject: "Experience",
-      tocLabel: label,
-      accessibleLabel: `Experience: ${label}`,
-      kind: "job",
-      job,
-      single: lines(job.text).length === 0,
-    })
-  })
-
-  const pairs: ([Work] | [Work, Work])[] = []
-  for (let i = 0; i < person.work.length; i += 2) {
-    const first = person.work[i]
-    const second = person.work[i + 1]
-    pairs.push(second ? [first, second] : [first])
-  }
-  pairs.forEach((pair, index) => {
-    const label = pair.map(item => item.title).join(", ")
-    spreads.push({
-      id: pairs.length === 1 ? "work" : `work-${index + 1}`,
-      subject: "Work",
-      tocLabel: label,
-      accessibleLabel: `Work: ${label}`,
-      kind: "work",
-      pair,
-      single: pair.length === 1,
-    })
-  })
-
-  const hasEducation = person.education.length > 0
-  const hasAwards = person.awards.length > 0
-  if (hasEducation || hasAwards) {
-    const subject = hasEducation && hasAwards ? "Education, Awards" : hasEducation ? "Education" : "Awards"
-    spreads.push({
-      id: "education",
-      subject,
-      tocLabel: subject,
-      accessibleLabel: subject,
-      kind: "credentials",
-      single: !(hasEducation && hasAwards),
-    })
-  }
-
-  if (person.links.length > 0) {
-    spreads.push({
-      id: "contact",
-      subject: "Contact",
-      tocLabel: "Contact",
-      accessibleLabel: "Contact",
-      kind: "contact",
-    })
-  }
-
-  return spreads
+  moves[1].onfinish = finish
+  return finish
 }
 
-function PagePane({
-  className,
-  active,
-  hydrated,
-  style,
-  children,
-}: {
-  className: string
-  active: boolean
-  hydrated: boolean
-  style?: CSSProperties
-  children: ReactNode
-}) {
-  const ref = useRef<HTMLDivElement>(null)
+/** The argument: let me take you through it. A booklet for an interview or a call, turned page by page. */
+export function Walkthrough({ person }: DesignProps) {
+  const ready = useSyncExternalStore(never, () => true, () => false)
+  const hash = useHash()
+  const spreads = useMemo(() => toSpreads(person), [person])
+  const current = Math.max(0, spreads.findIndex(spread => spread.id === hash))
+  const stage = useRef<HTMLElement>(null)
+  const book = useRef<HTMLDivElement>(null)
+  const shown = useRef(current)
+  const tabs = useRef<HTMLUListElement>(null)
+  /** Set by a turn the reader made. Opening a link or loading saved details changes the page without one. */
+  const asked = useRef<{ focus: boolean } | null>(null)
+  const finish = useRef<() => void>(undefined)
+  const touch = useRef<{ x: number, y: number } | null>(null)
+
+  const open = useCallback((index: number, focus = true) => {
+    const next = spreads[index]
+    if (!next) return
+    asked.current = { focus }
+    setHash(next.id)
+  }, [spreads])
 
   useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (!hydrated || !active) {
-      el.removeAttribute("data-step-down")
-      return
-    }
-    const measure = () => {
-      if (window.innerWidth < 768) {
-        el.removeAttribute("data-step-down")
-        return
-      }
-      el.removeAttribute("data-step-down")
-      if (el.scrollHeight > el.clientHeight + 2) {
-        el.setAttribute("data-step-down", "true")
-      }
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [active, hydrated])
+    const before = shown.current
+    shown.current = current
+    if (before === current || !book.current) return
+    finish.current?.()
+    const request = asked.current
+    asked.current = null
+    const tab = tabs.current?.children[current] as HTMLElement | undefined
+    if (tab) tabs.current!.scrollLeft = tab.offsetLeft - (tabs.current!.clientWidth - tab.offsetWidth) / 2
+    if (!request) return
+    const all = book.current.children as unknown as HTMLElement[]
+    const from = all[before], to = all[current]
+    if (from && to && !matchMedia("(prefers-reduced-motion: reduce)").matches) finish.current = turn(from, to, current > before)
+    if (request.focus) to?.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true })
+  }, [current])
 
-  return (
-    <div ref={ref} className={`${styles.page} ${className}`} style={style}>
-      {children}
+  useEffect(() => {
+    // Presentation remotes send Page Up and Page Down.
+    const steps: Record<string, number> = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }
+    const press = (event: KeyboardEvent) => {
+      const step = steps[event.key]
+      if (!step || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      const target = event.target as Element
+      if (target !== document.body && !stage.current?.contains(target)) return
+      event.preventDefault()
+      // A page with more to read scrolls first.
+      const spread = book.current?.children[shown.current]
+      const more = event.key.startsWith("Page") && spread && [spread, ...spread.children].find(box => /auto|scroll/.test(getComputedStyle(box).overflowY)
+        && (step > 0 ? box.scrollTop + box.clientHeight < box.scrollHeight - 2 : box.scrollTop > 2))
+      if (more) more.scrollBy({ top: step * more.clientHeight * 0.85 })
+      else open(shown.current + step)
+    }
+    window.addEventListener("keydown", press)
+    return () => window.removeEventListener("keydown", press)
+  }, [open])
+
+  const lift = (event: TouchEvent) => {
+    const start = touch.current, end = event.changedTouches[0]
+    touch.current = null
+    if (!start) return
+    const x = end.clientX - start.x, y = end.clientY - start.y
+    if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) open(current + (x < 0 ? 1 : -1), false)
+  }
+
+  const contents = <nav className={styles.contents} aria-label="Contents"><ul>{spreads.slice(1).map((spread, index) => <li key={spread.id}>
+    <a href={`#${spread.id}`} onClick={event => { event.preventDefault(); open(index + 1) }}>{spread.label}</a>
+  </li>)}</ul></nav>
+
+  return <main ref={stage} className={`${styles.stage} ${besley.variable}`} data-ready={ready || undefined}>
+    <div ref={book} className={styles.book}
+      onTouchStart={event => { touch.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null }}
+      onTouchEnd={lift}>
+      {spreads.map((spread, index) => <section key={spread.id} id={ready ? undefined : spread.id} aria-label={spread.label} className={styles.spread} data-paper={spread.paper} data-away={(ready && index !== current) || undefined} inert={ready && index !== current}>
+        <Pages spread={spread} person={person} contents={contents}/>
+      </section>)}
     </div>
-  )
-}
-
-function ProjectView({
-  project,
-  headingLevel,
-  setHeadingRef,
-}: {
-  project: Work
-  headingLevel: "h2" | "h3"
-  setHeadingRef?: (el: HTMLHeadingElement | null) => void
-}) {
-  const textLines = lines(project.text)
-  const Heading = headingLevel
-  const details = [project.tools.join(", "), project.dates].filter(Boolean)
-
-  return (
-    <>
-      <Heading
-        ref={setHeadingRef}
-        tabIndex={setHeadingRef ? -1 : undefined}
-        className={styles.displayHeading}
-        style={wordStyle(longestWord(project.title))}
-      >
-        {project.title}
-      </Heading>
-      {(textLines.length > 0 || details.length > 0 || project.url || project.live) && (
-        <div className={styles.projectBody}>
-          {textLines.map((line, index) => (
-            <p key={index} className={styles.bodyParagraph}>
-              {line}
-            </p>
-          ))}
-          {details.length > 0 && (
-            <p className={styles.metaText}>{details.join(", ")}</p>
-          )}
-          {(project.url || project.live) && (
-            <div className={styles.projectLinks}>
-              {project.url && (
-                <a className={styles.inlineLink} href={project.url}>
-                  {project.fromGithub || /github\.com/i.test(project.url) ? "GitHub" : "Source"}
-                </a>
-              )}
-              {project.live && (
-                <a className={styles.inlineLink} href={project.live}>
-                  Live
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-    </>
-  )
-}
-
-function EntryBlock({ entry }: { entry: Entry }) {
-  const entryLines = lines(entry.text)
-  const sub = [entry.place, entry.dates].filter(Boolean).join(", ")
-  return (
-    <li className={styles.entryItem}>
-      {entry.title && (
-        <p className={styles.entryTitle}>{entry.title}</p>
-      )}
-      {sub && <p className={styles.metaText}>{sub}</p>}
-      {entryLines.map((line, index) => (
-        <p key={index} className={styles.bodyParagraph}>
-          {line}
-        </p>
-      ))}
-    </li>
-  )
-}
-
-/** Booklet spread layout designed for walking an interviewer through a profile page by page. */
-export function Walkthrough({ person }: DesignProps) {
-  const hydrated = useIsHydrated()
-  const hashSlug = useSyncExternalStore(subscribeHash, getHashSnapshot, () => "")
-  const spreads = useMemo(() => buildSpreads(person), [person])
-
-  const activeIndex = useMemo(() => {
-    if (!hydrated || !hashSlug) return 0
-    const found = spreads.findIndex(spread => spread.id === hashSlug)
-    return found >= 0 ? found : 0
-  }, [hydrated, hashSlug, spreads])
-
-  const lastIndexRef = useRef(0)
-  const pendingTriggerRef = useRef<TurnTrigger | null>(null)
-  const spreadRefs = useRef<(HTMLElement | null)[]>([])
-  const headingRefs = useRef<(HTMLHeadingElement | null)[]>([])
-  const liveRef = useRef<HTMLDivElement>(null)
-  const touchStartRef = useRef<{ x: number, y: number, time: number } | null>(null)
-
-  const goTo = useCallback(
-    (nextIndex: number, trigger: TurnTrigger) => {
-      const clamped = Math.max(0, Math.min(spreads.length - 1, nextIndex))
-      if (clamped === activeIndex) return
-      pendingTriggerRef.current = trigger
-      writeHash(spreads[clamped].id)
-    },
-    [activeIndex, spreads],
-  )
-
-  useEffect(() => {
-    if (!hydrated) return
-    const previous = lastIndexRef.current
-    if (previous === activeIndex) return
-
-    const dir = activeIndex > previous ? 1 : -1
-    lastIndexRef.current = activeIndex
-    const trigger = pendingTriggerRef.current ?? "hash"
-    pendingTriggerRef.current = null
-
-    const spreadEl = spreadRefs.current[activeIndex]
-    if (spreadEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      spreadEl.getAnimations().forEach(anim => anim.cancel())
-      spreadEl.animate(
-        [
-          { opacity: 0, transform: `translateX(${dir * 32}px)` },
-          { opacity: 1, transform: "translateX(0)" },
-        ],
-        { duration: 260, easing: "ease-out" },
-      )
-    }
-
-    if (liveRef.current) {
-      liveRef.current.textContent = spreads[activeIndex].accessibleLabel
-    }
-
-    if (trigger === "button" || trigger === "keyboard") {
-      headingRefs.current[activeIndex]?.focus({ preventScroll: true })
-    }
-  }, [activeIndex, hydrated, spreads])
-
-  useEffect(() => {
-    if (!hydrated) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-      const target = event.target as HTMLElement | null
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
-        return
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault()
-        goTo(activeIndex + 1, "keyboard")
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault()
-        goTo(activeIndex - 1, "keyboard")
-      }
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [activeIndex, goTo, hydrated])
-
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (!hydrated || event.touches.length !== 1) {
-      touchStartRef.current = null
-      return
-    }
-    const touch = event.touches[0]
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now() }
-  }
-
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    if (!hydrated || !touchStartRef.current || event.changedTouches.length !== 1) return
-    const start = touchStartRef.current
-    touchStartRef.current = null
-    const touch = event.changedTouches[0]
-    const dx = touch.clientX - start.x
-    const dy = touch.clientY - start.y
-    const elapsed = Date.now() - start.time
-    if (elapsed > 600 || Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.3) return
-    if (dx < 0) goTo(activeIndex + 1, "swipe")
-    else goTo(activeIndex - 1, "swipe")
-  }
-
-  const currentSpread = spreads[activeIndex] ?? spreads[0]
-  const nameMeasure = person.name.length <= 16 ? Math.max(person.name.length, 5) : Math.max(longestWord(person.name), Math.ceil(person.name.length / 2) + 2)
-  const contactLongest = person.links.length
-    ? Math.max(...person.links.map(link => link.text.length))
-    : 1
-
-  return (
-    <main className={styles.stage} data-interactive={hydrated ? "true" : undefined}>
-      <div ref={liveRef} className={styles.srOnly} aria-live="polite" aria-atomic="true" />
-
-      <div
-        className={styles.booklet}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        {spreads.map((spread, index) => {
-          const isActive = !hydrated || index === activeIndex
-          const setSpreadRef = (el: HTMLElement | null) => {
-            spreadRefs.current[index] = el
-          }
-          const setHeadingRef = (el: HTMLHeadingElement | null) => {
-            headingRefs.current[index] = el
-          }
-
-          return (
-            <section
-              key={spread.id}
-              id={spread.id}
-              ref={setSpreadRef}
-              aria-label={spread.accessibleLabel}
-              className={`${styles.spread} ${spread.kind === "cover" ? styles.cover : ""}`}
-              hidden={!isActive}
-              inert={!isActive ? true : undefined}
-            >
-              {spread.kind === "cover" && (
-                <>
-                  {/* The name runs across the fold, over both pages. */}
-                  <h1 ref={setHeadingRef} tabIndex={-1} className={styles.coverName} style={wordStyle(nameMeasure)}>
-                    {person.name}
-                  </h1>
-                  <div className={`${styles.leftPage} ${styles.coverLeft}`}>
-                    {person.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={person.photo.src} alt={person.name} className={styles.photo} style={crop({ ...person.photo, y: person.photo.y ?? 25 })}/>
-                    ) : (person.headline || coverBio(person)) && <p className={styles.headline}>{person.headline || coverBio(person)}</p>}
-                  </div>
-                  <PagePane className={`${styles.rightPage} ${styles.coverBody} ${person.photo ? "" : styles.coverPlain}`} active={isActive} hydrated={hydrated}>
-                    {((person.photo && person.headline) || person.location) && (
-                      <div className={styles.coverHeader}>
-                        {person.photo && person.headline && <p className={styles.headline}>{person.headline}</p>}
-                        {person.location && <p className={styles.metaText}>{person.location}</p>}
-                      </div>
-                    )}
-                    {spreads.length > 1 && (
-                      <nav aria-label="Contents">
-                        <ul className={styles.tocList}>
-                          {spreads.slice(1).map((target, offset) => (
-                            <li key={target.id}>
-                              <button type="button" className={styles.tocButton} onClick={() => goTo(offset + 1, "button")}>
-                                {target.tocLabel}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </nav>
-                    )}
-                  </PagePane>
-                </>
-              )}
-
-              {spread.kind === "about" && (
-                <>
-                  {person.about.trim() && !coverBio(person) && (
-                    <PagePane
-                      className={`${spread.single ? styles.singlePage : styles.leftPage} ${styles.aboutPage}`}
-                      active={isActive}
-                      hydrated={hydrated}
-                    >
-                      <h2 ref={setHeadingRef} tabIndex={-1} className={styles.spreadHeading}>
-                        About
-                      </h2>
-                      <div className={styles.aboutCopy}>
-                        {lines(person.about).map((paragraph, pIndex) => (
-                          <p key={pIndex} className={styles.leadParagraph}>
-                            {paragraph}
-                          </p>
-                        ))}
-                      </div>
-                    </PagePane>
-                  )}
-
-                  {person.skills.length > 0 && (
-                    <PagePane
-                      className={`${spread.single ? styles.singlePage : styles.rightPage} ${styles.skillsPage}`}
-                      active={isActive}
-                      hydrated={hydrated}
-                    >
-                      {!person.about.trim() || coverBio(person) ? (
-                        <h2 ref={setHeadingRef} tabIndex={-1} className={styles.spreadHeading}>
-                          Skills
-                        </h2>
-                      ) : (
-                        <h3 className={styles.spreadHeading}>Skills</h3>
-                      )}
-                      <ul className={styles.skillsList}>
-                        {person.skills.map(skill => (
-                          <li key={skill} className={styles.skillItem}>
-                            {skill}
-                          </li>
-                        ))}
-                      </ul>
-                    </PagePane>
-                  )}
-                </>
-              )}
-
-              {spread.kind === "job" && (
-                <>
-                  <PagePane
-                    className={`${spread.single ? styles.singlePage : styles.leftPage} ${styles.jobLeft}`}
-                    active={isActive}
-                    hydrated={hydrated}
-                  >
-                    <h2
-                      ref={setHeadingRef}
-                      tabIndex={-1}
-                      className={styles.displayHeading}
-                      style={wordStyle(longestWord(spread.job.title || spread.job.place || "Experience"))}
-                    >
-                      {spread.job.title || spread.job.place || "Experience"}
-                    </h2>
-                    {spread.job.title && spread.job.place && (
-                      <p className={styles.jobPlace}>{spread.job.place}</p>
-                    )}
-                    {spread.job.dates && <p className={styles.jobDates}>{spread.job.dates}</p>}
-                  </PagePane>
-
-                  {!spread.single && (
-                    <PagePane className={`${styles.rightPage} ${styles.jobRight}`} active={isActive} hydrated={hydrated}>
-                      <ul className={styles.statementList}>
-                        {lines(spread.job.text).map((statement, lineIndex) => (
-                          <li key={lineIndex} className={styles.statementItem}>
-                            {statement}
-                          </li>
-                        ))}
-                      </ul>
-                    </PagePane>
-                  )}
-                </>
-              )}
-
-              {spread.kind === "work" && (
-                <>
-                  <PagePane
-                    className={`${spread.single ? styles.singlePage : styles.leftPage} ${styles.projectPage} ${
-                      lines(spread.pair[0].text).length <= 1 && spread.pair[0].text.length < 160
-                        ? styles.projectPageLow
-                        : ""
-                    }`}
-                    active={isActive}
-                    hydrated={hydrated}
-                  >
-                    <ProjectView
-                      project={spread.pair[0]}
-                      headingLevel="h2"
-                      setHeadingRef={setHeadingRef}
-                    />
-                  </PagePane>
-
-                  {spread.pair[1] && (
-                    <PagePane
-                      className={`${styles.rightPage} ${styles.projectPage} ${
-                        lines(spread.pair[1].text).length <= 1 && spread.pair[1].text.length < 160
-                          ? styles.projectPageLow
-                          : ""
-                      }`}
-                      active={isActive}
-                      hydrated={hydrated}
-                    >
-                      <ProjectView project={spread.pair[1]} headingLevel="h3" />
-                    </PagePane>
-                  )}
-                </>
-              )}
-
-              {spread.kind === "credentials" && (
-                <>
-                  {person.education.length > 0 && (
-                    <PagePane
-                      className={`${spread.single ? styles.singlePage : styles.leftPage} ${styles.entryColumn}`}
-                      active={isActive}
-                      hydrated={hydrated}
-                    >
-                      <h2 ref={setHeadingRef} tabIndex={-1} className={styles.spreadHeading}>
-                        Education
-                      </h2>
-                      <ul className={styles.entryList}>
-                        {person.education.map((entry, entryIndex) => (
-                          <EntryBlock key={entryIndex} entry={entry} />
-                        ))}
-                      </ul>
-                    </PagePane>
-                  )}
-
-                  {person.awards.length > 0 && (
-                    <PagePane
-                      className={`${spread.single ? styles.singlePage : styles.rightPage} ${styles.entryColumn}`}
-                      active={isActive}
-                      hydrated={hydrated}
-                    >
-                      {person.education.length === 0 ? (
-                        <h2 ref={setHeadingRef} tabIndex={-1} className={styles.spreadHeading}>
-                          Awards
-                        </h2>
-                      ) : (
-                        <h3 className={styles.spreadHeading}>Awards</h3>
-                      )}
-                      <ul className={styles.entryList}>
-                        {person.awards.map((entry, entryIndex) => (
-                          <EntryBlock key={entryIndex} entry={entry} />
-                        ))}
-                      </ul>
-                    </PagePane>
-                  )}
-                </>
-              )}
-
-              {spread.kind === "contact" && (
-                <>
-                  <PagePane className={`${styles.leftPage} ${styles.contactLeft}`} active={isActive} hydrated={hydrated}>
-                    <h2 ref={setHeadingRef} tabIndex={-1} className={styles.displayHeading}>
-                      Contact
-                    </h2>
-                  </PagePane>
-
-                  <PagePane className={`${styles.rightPage} ${styles.contactRight}`} active={isActive} hydrated={hydrated}>
-                    <ul className={styles.contactList} style={wordStyle(contactLongest)}>
-                      {person.links.map(link => (
-                        <li key={`${link.label}:${link.href}`}>
-                          <a className={styles.contactLink} href={link.href}>
-                            <span className={styles.contactText}>{link.text}</span>
-                            <span className={styles.contactKind}>{link.label}</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </PagePane>
-                </>
-              )}
-            </section>
-          )
-        })}
-      </div>
-
-      <nav className={styles.controls} aria-label="Booklet pages" hidden={!hydrated}>
-        <button
-          type="button"
-          className={`${styles.turnButton} ${styles.prevButton}`}
-          disabled={activeIndex === 0}
-          onClick={() => goTo(activeIndex - 1, "button")}
-        >
-          Previous
-        </button>
-
-        <div className={styles.indexWrap}>
-          <p className={styles.indexLabel} aria-hidden="true">
-            {currentSpread.subject}
-          </p>
-          <div className={styles.indexTrack}>
-            {spreads.map((spread, index) => (
-              <button
-                key={spread.id}
-                type="button"
-                className={styles.indexTab}
-                aria-label={spread.accessibleLabel}
-                aria-current={index === activeIndex ? "page" : undefined}
-                onClick={() => goTo(index, "button")}
-              >
-                <span className={styles.indexBar} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={`${styles.turnButton} ${styles.nextButton}`}
-          disabled={activeIndex === spreads.length - 1}
-          onClick={() => goTo(activeIndex + 1, "button")}
-        >
-          Next
-        </button>
-      </nav>
-    </main>
-  )
+    <nav className={styles.edge} aria-label="Pages" hidden={!ready}>
+      {/* The edges of the pages, each in the colour of its paper. */}
+      <ul ref={tabs}>{spreads.map((spread, index) => <li key={spread.id} data-current={index === current || undefined}>
+        <button type="button" data-paper={spread.paper} aria-label={spread.label} aria-current={index === current ? "page" : undefined} onClick={() => open(index)}>{index === current && spread.subject}</button>
+      </li>)}</ul>
+      <button type="button" disabled={current === 0} onClick={() => open(current - 1)}>Previous</button>
+      <button type="button" disabled={current === spreads.length - 1} onClick={() => open(current + 1)}>Next</button>
+    </nav>
+    <p className={styles.live} aria-live="polite">{ready && spreads[current].label}</p>
+  </main>
 }
