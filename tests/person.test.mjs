@@ -5,7 +5,8 @@ import {samples} from "../templates/five/samples.ts"
 import {toChart,toItems} from "../templates/five/path-chart.ts"
 import {split} from "../templates/five/behaviour.ts"
 import {toEvidence} from "../templates/five/evidence.ts"
-import {toSpreads} from "../templates/five/booklet.ts"
+import {widest} from "../templates/five/widths.ts"
+import {toSlides} from "../templates/five/booklet.ts"
 
 test("Dates become spans a chart can draw",()=>{
   const near=(span,from,to)=>{assert.ok(Math.abs(span.from-from)<.01,`from ${span.from}`);to===null?assert.equal(span.to,null):assert.ok(Math.abs(span.to-to)<.01,`to ${span.to}`)}
@@ -100,13 +101,19 @@ test("Every shown skill has evidence, and only the skill itself is marked",()=>{
   assert.deepEqual(split("C++ and C","C").filter((_,index)=>index%2),["C"])
 })
 
-test("The booklet tells everything once and always has a cover and a contact page",()=>{
+test("The slides tell everything once and always have a cover and a contact slide",()=>{
   for(const {data,draft} of Object.values(samples)){
-    const person=toPerson(data,draft),spreads=toSpreads(person)
-    assert.equal(spreads[0].kind,"cover")
-    assert.equal(spreads.at(-1).kind,"contact")
-    assert.equal(new Set(spreads.map(spread=>spread.id)).size,spreads.length)
-    assert.equal(spreads.flatMap(spread=>spread.pair??[]).length,person.work.length)
-    assert.equal(spreads.filter(spread=>spread.kind==="job").length,person.jobs.length)
+    const person=toPerson(data,draft),slides=toSlides(person)
+    assert.equal(slides[0].kind,"cover")
+    assert.equal(slides.at(-1).kind,"contact")
+    assert.equal(new Set(slides.map(slide=>slide.id)).size,slides.length)
+    assert.equal(slides.flatMap(slide=>slide.items??[]).length,person.jobs.length+person.work.length+person.education.length+person.awards.length)
+    assert.ok(slides.every(slide=>(slide.items?.length??1)>=1&&(slide.items?.length??1)<=4))
   }
+})
+
+test("A name breaks only at a space or a joining sign",()=>{
+  assert.ok(widest("FSD_PROJECT")<widest("FSDPROJECT"))
+  assert.ok(widest("OPENBETTERSWARM")>12)
+  assert.equal(widest("Linus Torvalds"),widest("Torvalds"))
 })

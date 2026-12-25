@@ -9,10 +9,12 @@ import { FeatureCover } from "./five/feature-cover"
 import { HelloCover } from "./five/hello-cover"
 import { PathCover } from "./five/path-cover"
 import { ProofCover } from "./five/proof-cover"
+import { SimpleCover } from "./five/simple-cover"
 import { WalkthroughCover } from "./five/walkthrough-cover"
 import styles from "./gallery.module.css"
+import { useMaking } from "./making"
 
-const covers = { hello: HelloCover, feature: FeatureCover, path: PathCover, proof: ProofCover, walkthrough: WalkthroughCover }
+const covers = { hello: HelloCover, feature: FeatureCover, path: PathCover, proof: ProofCover, walkthrough: WalkthroughCover, simple: SimpleCover }
 
 export function Gallery({ data }: { data: PortfolioData }) {
   const [selected, select] = useState<typeof catalog[number]>(catalog[0])
@@ -20,6 +22,7 @@ export function Gallery({ data }: { data: PortfolioData }) {
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const { username } = data.profile
+  const { make } = useMaking()
   return <main className={styles.page}>
     <header className={styles.bar}>
       <Link href={portfolioPath(username, "details")} aria-label="Back to your details"><PiArrowLeft/></Link>
@@ -41,7 +44,7 @@ export function Gallery({ data }: { data: PortfolioData }) {
           <div className={styles.about}>
             <h2>{item.title}</h2>
             <p>{item.description}</p>
-            <Link prefetch={false} className={styles.use} href={portfolioPath(username, item.id)}>Use {item.title}</Link>
+            <Link prefetch={false} className={styles.use} href={portfolioPath(username, item.id)} onClick={event => make(event, username, item.id)}>Use {item.title}</Link>
           </div>
         </li>
       })}
@@ -54,7 +57,7 @@ export function Gallery({ data }: { data: PortfolioData }) {
           <button type="button" aria-label="Computer width" aria-pressed={!mobile} onClick={() => setMobile(false)}><PiDesktop/></button>
           <button type="button" aria-label="Phone width" aria-pressed={mobile} onClick={() => setMobile(true)}><PiDeviceMobile/></button>
         </div>
-        <Link prefetch={false} className={styles.use} href={portfolioPath(username, selected.id)}>Use {selected.title}</Link>
+        <Link prefetch={false} className={styles.use} href={portfolioPath(username, selected.id)} onClick={event => make(event, username, selected.id)}>Use {selected.title}</Link>
       </header>
       {open && <iframe title={`${selected.title} portfolio`} width={mobile ? 390 : "100%"} src={`${portfolioPath(username, selected.id)}&preview=1`}/>}
     </dialog>

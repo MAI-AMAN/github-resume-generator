@@ -1,17 +1,18 @@
 # Portfolio Generator
 
-Portfolio Generator turns a resume, a LinkedIn ID, a GitHub ID and an optional photo into a finished portfolio website. You check what was read, pick one of five designs and download the result as a single file that works on any web host.
+Portfolio Generator turns a resume, a LinkedIn ID, a GitHub ID and an optional photo into a finished portfolio website. You check what was read, pick one of six designs and download the result as a single file that works on any web host.
 
 ## Features
 
 - **Reads what you already have**: the resume and photo are read in your browser and are not uploaded. Projects come from GitHub
 - **A details screen**: correct the text, choose and order projects, and decide whether your email and location are shown
-- **Five designs**, each making a different argument for you:
-  - **Hello** puts your photo and your own words first
+- **Six designs**, each making a different argument for you:
+  - **Hello** puts your photo and your own words first, then your repositories and stack
   - **Feature** gives the page to your best project
   - **Path** draws every job, project and degree to scale on one chart
   - **Proof** links each skill to the work where you used it
-  - **Walkthrough** is a booklet to page through in an interview or a call
+  - **Walkthrough** is a set of slides for an interview or a call
+  - **Simple** lists everything on one plain page
 - **Download**: one `index.html` with its styles, fonts and photo inside. It loads nothing from other servers and works offline
 - **Optional AI summary**: with a Groq key, the profile text is written from your GitHub activity
 - **Caching**: GitHub responses are kept in the database to save API calls
@@ -22,7 +23,7 @@ Portfolio Generator turns a resume, a LinkedIn ID, a GitHub ID and an optional p
 2. **Data Fetching**: The system fetches profile, repositories, and contribution data from GitHub
 3. **AI Processing**: Groq AI analyzes the profile and generates professional summaries and highlights
 4. **Details Check**: The person corrects what was read, picks projects and decides whether to show their email and location
-5. **Choose a Design**: The gallery shows all five designs with the person's own details, at computer and phone width
+5. **Choose a Design**: The gallery shows all six designs with the person's own details, at computer and phone width
 6. **Download**: The finished website is saved as `index.html`, ready to upload to any web host
 
 ## Quick Start
@@ -114,7 +115,7 @@ github-resume-generator/
 │   ├── details.tsx                # The "Check your details" screen
 │   ├── gallery.tsx                # The "Choose a design" screen
 │   ├── deck-data.ts               # Resume reading and details saved in the browser
-│   └── five/                      # The five designs
+│   └── five/                      # The six designs
 │       ├── person.ts              # What a design may show
 │       ├── live.tsx               # A design with its Download button
 │       ├── download.tsx           # Builds the single-file website

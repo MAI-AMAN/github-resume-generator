@@ -5,13 +5,15 @@ import type { Entry } from "../entries"
 import type { DesignProps } from "."
 import { alphabet, Mark, Print, type Form } from "./forms"
 import type { Person, Work } from "./person"
+import { ems, widest } from "./widths"
+import { Words } from "./words"
 import styles from "./feature.module.css"
 
 export const grotesk = Familjen_Grotesk({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], variable: "--feature-type" })
 
 const lines = (text: string) => text.split("\n").map(line => line.trim()).filter(Boolean)
-/** Characters on the widest line: one line when the title is short, about two when it is long. */
-export const measure = (title: string) => title.length <= 16 ? Math.max(title.length, 5) : Math.max(...title.split(/[\s-]+/).map(word => word.length), Math.ceil(title.length / 2) + 2)
+/** Room for the widest line, in ordinary letters: one line when the title is short, about two when it is long. No word is ever split. */
+export const measure = (title: string) => Math.max(5, (title.length <= 16 ? ems(title) : Math.max(widest(title), ems(title) / 2 + 1.3)) / 0.62)
 
 function Text({ text }: { text: string }) {
   return lines(text).map((line, index) => <p key={index}>{line}</p>)
@@ -68,7 +70,7 @@ export function Feature({ person }: DesignProps) {
   return <main className={`${styles.page} ${grotesk.variable}`}>
     <header className={styles.lead}>
       <h1 style={{ "--measure": measure(title) } as CSSProperties}>
-        <b>{title}</b>{lead && <span> by {person.name}</span>}
+        <b><Words>{title}</Words></b>{lead && <span> by {person.name}</span>}
       </h1>
       <div className={styles.poster}>
         <Print forms={opening} width={1440} height={440} className={styles.wide}/>
@@ -92,13 +94,13 @@ export function Feature({ person }: DesignProps) {
     {others.length > 0 && <section className={styles.work} aria-label="More work">
       {large.map((item, index) => <article key={index}>
         <div className={styles.print}><Print forms={forms(item)} width={index ? 480 : 820} height={index ? 260 : 400}/></div>
-        <h2>{item.title}</h2>
+        <h2 style={{ "--widest": widest(item.title) } as CSSProperties}><Words>{item.title}</Words></h2>
         <Text text={item.text}/>
         <Links work={item}/>
       </article>)}
       {rows.length > 0 && <ul className={styles.rows}>{rows.map((item, index) => <li key={index}>
         <span className={styles.marks}>{forms(item).slice(0, 4).map(one => <Mark key={one.tool} form={one}/>)}</span>
-        <h2>{item.title}</h2>
+        <h2 style={{ "--widest": widest(item.title) } as CSSProperties}><Words>{item.title}</Words></h2>
         <div><Text text={item.text || item.tools.join(", ")}/></div>
         <Links work={item}/>
       </li>)}</ul>}
@@ -112,7 +114,7 @@ export function Feature({ person }: DesignProps) {
     </div>
 
     <footer className={styles.foot}>
-      <a className={styles.first} href={first.href} style={{ "--measure": contact.length } as CSSProperties}>{contact}</a>
+      <a className={styles.first} href={first.href} style={{ "--measure": Math.max(contact.length, ems(contact) / 0.62) } as CSSProperties}><Words>{contact}</Words></a>
       {(links.length > 0 || person.location) && <p>{links.map(link => <a key={link.href} href={link.href}>{link.label === "Website" ? link.text : link.label}</a>)}{person.location && <span>{person.location}</span>}</p>}
       {everything.length > 1 && <Print forms={base} width={1440} height={200}/>}
     </footer>

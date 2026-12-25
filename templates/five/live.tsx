@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import type { PortfolioData } from "@/types/portfolio"
 import { portfolioPath } from "../catalog"
+import { useMaking } from "../making"
 import { localDraft, type Draft } from "../deck-data"
 import { five, type FiveId } from "."
 import { toPerson } from "./person"
@@ -20,6 +21,8 @@ export function LiveDesign({ id, data, preview }: { id: FiveId, data: PortfolioD
     localDraft(username).then(saved => { if (active) setDraft(saved ?? null) }).catch(() => { if (active) setDraft(null) })
     return () => { active = false }
   }, [username])
+  const { ready } = useMaking()
+  useEffect(() => { if (draft !== undefined) ready() }, [draft, ready])
   const { Design } = five.find(item => item.id === id)!
   const person = toPerson(data, draft ?? {})
 

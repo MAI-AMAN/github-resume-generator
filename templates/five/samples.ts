@@ -67,5 +67,16 @@ export const samples = {
       education: [{ title: "", place: "Pune University", dates: "2018 - 2022", text: "" }],
     } } as Draft,
   },
+  /** GitHub only, with the kind of names that used to be cut: capitals, underscores and no spaces. */
+  shout: {
+    data: { ...base("MAX-POWERMANN", "MAX-POWERMANN", null), projects: { featured: [
+      repo("OPENBETTERSWARM", null, "Python", [], "2025-04-01", "2025-09-01"),
+      repo("FSD_PROJECT", "Project work", "JavaScript", [], "2024-04-01", "2024-09-01"),
+      repo("Weather-Data-Analysis-Power-BI-Dashboard-", null, "Jupyter Notebook", [], "2024-04-01", "2024-09-01", 1),
+      repo("Crop_Price_Prediction.", null, "Jupyter Notebook", [], "2023-04-01", "2023-09-01"),
+      repo("github-resume-generator", null, "TypeScript", [], "2025-04-01", "2025-09-01"),
+    ], languages: {}, total_stars: 0, total_repos: 5 } },
+    draft: {},
+  },
 } satisfies Record<string, { data: PortfolioData, draft: Draft }>
 export type SampleId = keyof typeof samples

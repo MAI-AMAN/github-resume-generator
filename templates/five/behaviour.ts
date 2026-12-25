@@ -30,58 +30,39 @@ export function followYears(strip: HTMLElement) {
   return () => { cancelAnimationFrame(frame); removeEventListener("scroll", ask); removeEventListener("resize", ask) }
 }
 
-/** Walkthrough: takes the type down a size, then another, when a page's words do not fit. */
-export function fit(box: HTMLElement | null) {
-  if (!box) return
-  delete box.dataset.step
-  for (const step of ["1", "2"]) if (box.clientHeight && box.scrollHeight > box.clientHeight + 1) box.dataset.step = step
+/** Walkthrough: finds the largest type at which everything on the slide is still in view. */
+export function fit(slide: HTMLElement | null) {
+  if (!slide?.clientHeight) return
+  for (const scale of [1.35, 1.2, 1.1, 1, 0.92, 0.85, 0.78, 0.7]) {
+    slide.style.setProperty("--fit", String(scale))
+    if (slide.scrollHeight <= slide.clientHeight + 1) return
+  }
 }
 
-/** Walkthrough: turns one leaf around the fold: the old page lifts to the middle, then the new one comes down from it. */
+/** Walkthrough: lays the next slide over the one before, from the side it comes from. */
 export function turn(from: HTMLElement, to: HTMLElement, forward: boolean) {
-  const [oldLeft, oldRight] = from.children as unknown as HTMLElement[]
-  const [newLeft, newRight] = to.children as unknown as HTMLElement[]
-  if (matchMedia("(max-width: 767px)").matches) {
-    from.dataset.turning = ""
-    to.style.zIndex = "4"
-    const slide = to.animate([{ transform: `translateX(${forward ? 100 : -100}%)` }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" })
-    const stop = () => {
-      slide.onfinish = null
-      slide.cancel()
-      to.style.zIndex = ""
-      delete from.dataset.turning
-    }
-    slide.onfinish = stop
-    return stop
-  }
-  const lift = forward ? oldRight : oldLeft, land = forward ? newLeft : newRight
-  const angle = (degrees: number) => `perspective(2600px) rotateY(${degrees}deg)`
-  const end = forward ? -90 : 90
+  const side = forward ? 1 : -1
+  const options = { duration: 420, easing: "cubic-bezier(0.22, 0.8, 0.24, 1)" }
   from.dataset.turning = ""
-  lift.style.cssText = `z-index: 3; transform-origin: ${forward ? "left" : "right"} center`
-  land.style.cssText = `z-index: 3; transform-origin: ${forward ? "right" : "left"} center`
-  // Until the new page comes down, the old one beside it stays in view.
-  const under = forward ? oldLeft : oldRight
-  under.style.zIndex = "2"
+  to.style.zIndex = "2"
   const moves = [
-    lift.animate([{ transform: angle(0), filter: "none" }, { transform: angle(end), filter: "brightness(0.72)" }], { duration: 230, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "forwards" }),
-    land.animate([{ transform: angle(-end), filter: "brightness(0.72)" }, { transform: angle(0), filter: "none" }], { duration: 300, delay: 230, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "backwards" }),
+    to.animate([{ transform: `translateX(${100 * side}%)` }, { transform: "none" }], options),
+    from.animate([{ transform: "none" }, { transform: `translateX(${-18 * side}%)` }], options),
   ]
   const finish = () => {
     moves.forEach(move => { move.onfinish = null; move.cancel() })
-    for (const page of [lift, land, under]) page.style.cssText = ""
+    to.style.zIndex = ""
     delete from.dataset.turning
   }
-  moves[1].onfinish = finish
+  moves[0].onfinish = finish
   return finish
 }
 
-/** Walkthrough: scrolls a page that has more to read. False when it is at its end, and the next page can be turned. */
-export function readOn(spread: Element | undefined, step: number) {
-  const more = spread && [spread, ...spread.children].find(box => /auto|scroll/.test(getComputedStyle(box).overflowY)
-    && (step > 0 ? box.scrollTop + box.clientHeight < box.scrollHeight - 2 : box.scrollTop > 2))
-  more?.scrollBy({ top: step * more.clientHeight * 0.85 })
-  return Boolean(more)
+/** Walkthrough: scrolls a slide that has more to read. False when it is at its end, and the next one can come. */
+export function readOn(slide: Element | undefined, step: number) {
+  if (!slide || !(step > 0 ? slide.scrollTop + slide.clientHeight < slide.scrollHeight - 2 : slide.scrollTop > 2)) return false
+  slide.scrollBy({ top: step * slide.clientHeight * 0.85 })
+  return true
 }
 
 /** Walkthrough: 1 for a swipe to the next page, -1 for the one before, 0 when the finger was scrolling. */
@@ -124,39 +105,40 @@ export function startProof(main: HTMLElement, cut: typeof split) {
   if (location.hash) read()
 }
 
-/** Walkthrough in the downloaded website: the pages arrive one under another, and this binds them into a booklet. */
+/** Walkthrough in the downloaded website: the slides arrive one under another, and this shows them one at a time. */
 export function startWalkthrough(main: HTMLElement, tools: { fit: typeof fit, turn: typeof turn, readOn: typeof readOn, swiped: typeof swiped }) {
   const book = main.firstElementChild as HTMLElement
-  const spreads = [...book.children] as HTMLElement[]
-  const ids = spreads.map(spread => spread.id)
-  const edge = main.querySelector<HTMLElement>(":scope > nav")!
-  const tabs = edge.querySelector("ul")!
+  const slides = [...book.children] as HTMLElement[]
+  const ids = slides.map(slide => slide.id)
+  const bar = main.querySelector<HTMLElement>(":scope > nav")!
+  const list = bar.querySelector("ul")!
+  const tabs = [...list.querySelectorAll("button")]
+  const place = bar.querySelector("span")!
   const said = main.querySelector(":scope > [aria-live]")!
-  const [previous, next] = edge.querySelectorAll<HTMLButtonElement>(":scope > button")
+  const [previous, next] = bar.querySelectorAll<HTMLButtonElement>(":scope > button")
   const wanted = () => Math.max(0, ids.indexOf(location.hash.slice(1)))
   let current = wanted()
   let finish: (() => void) | undefined
   const show = () => {
-    spreads.forEach((spread, index) => {
-      spread.toggleAttribute("data-away", index !== current)
-      spread.inert = index !== current
+    slides.forEach((slide, index) => {
+      slide.toggleAttribute("data-away", index !== current)
+      slide.inert = index !== current
     })
-    ;[...tabs.children].forEach((tab, index) => {
-      const button = tab.querySelector("button")!
-      tab.toggleAttribute("data-current", index === current)
-      button.textContent = index === current ? button.dataset.subject ?? "" : ""
-      if (index === current) button.setAttribute("aria-current", "page")
-      else button.removeAttribute("aria-current")
-    })
+    const part = slides[current].getAttribute("aria-label")
+    for (const tab of tabs) {
+      if (tab.textContent !== part) { tab.removeAttribute("aria-current"); continue }
+      tab.setAttribute("aria-current", "page")
+      list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2
+    }
     previous.disabled = current === 0
-    next.disabled = current === spreads.length - 1
-    said.textContent = spreads[current].getAttribute("aria-label")
-    const tab = tabs.children[current] as HTMLElement
-    tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2
+    next.disabled = current === slides.length - 1
+    place.textContent = `${current + 1} of ${slides.length}`
+    said.textContent = `${part}, ${place.textContent}`
+    tools.fit(slides[current])
   }
   const open = (index: number, focus = true) => {
-    if (!spreads[index] || index === current) return
-    const from = spreads[current], to = spreads[index], forward = index > current
+    if (!slides[index] || index === current) return
+    const from = slides[current], to = slides[index], forward = index > current
     finish?.()
     current = index
     show()
@@ -165,20 +147,18 @@ export function startWalkthrough(main: HTMLElement, tools: { fit: typeof fit, tu
     if (focus) to.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true })
   }
 
-  spreads.forEach(spread => spread.removeAttribute("id"))
+  slides.forEach(slide => slide.removeAttribute("id"))
   main.setAttribute("data-ready", "")
-  edge.hidden = false
+  bar.hidden = false
   show()
   scrollTo(0, 0)
-  const pages = spreads.flatMap(spread => [...spread.children] as HTMLElement[])
-  const refit = () => pages.forEach(page => tools.fit(page))
-  const observer = new ResizeObserver(entries => entries.forEach(entry => tools.fit(entry.target as HTMLElement)))
-  pages.forEach(page => observer.observe(page))
+  const refit = () => tools.fit(slides[current])
+  new ResizeObserver(refit).observe(book)
   document.fonts.ready.then(refit)
 
   previous.addEventListener("click", () => open(current - 1, false))
   next.addEventListener("click", () => open(current + 1, false))
-  ;[...tabs.children].forEach((tab, index) => tab.addEventListener("click", () => open(index)))
+  tabs.forEach(tab => tab.addEventListener("click", () => open(ids.indexOf(tab.dataset.open!))))
   for (const link of book.querySelectorAll<HTMLAnchorElement>("a[href^='#']")) link.addEventListener("click", event => {
     event.preventDefault()
     open(ids.indexOf(link.hash.slice(1)))
@@ -189,7 +169,7 @@ export function startWalkthrough(main: HTMLElement, tools: { fit: typeof fit, tu
     const step = steps[event.key]
     if (!step || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
     event.preventDefault()
-    if (!(event.key.startsWith("Page") && tools.readOn(spreads[current], step))) open(current + step)
+    if (!(event.key.startsWith("Page") && tools.readOn(slides[current], step))) open(current + step)
   })
   let touch: { x: number, y: number } | null = null
   book.addEventListener("touchstart", event => { touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null }, { passive: true })

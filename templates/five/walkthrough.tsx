@@ -1,157 +1,120 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode, type TouchEvent } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type TouchEvent } from "react"
 import { Besley } from "next/font/google"
-import type { Entry } from "../entries"
 import { crop } from "../deck-data"
 import type { DesignProps } from "."
-import { coverLine, toSpreads, type Group, type Spread } from "./booklet"
-import type { Person, Work } from "./person"
 import { fit, readOn, swiped, turn } from "./behaviour"
+import { coverLine, toSlides, type Item, type Slide } from "./booklet"
+import type { Person } from "./person"
 import { setHash, useHash } from "./use-hash"
+import { room } from "./widths"
+import { Words } from "./words"
 import styles from "./walkthrough.module.css"
 
 export const besley = Besley({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], variable: "--walk-type" })
 
 const never = () => () => {}
 const lines = (text: string) => text.split("\n").map(line => line.trim()).filter(Boolean)
-const longest = (text: string) => Math.max(4, ...text.split(/[\s/-]+/).map(word => word.length))
-/** Letters on the widest line: one line for a short name, about two for a long one. */
-export const measure = (name: string) => name.length <= 16 ? Math.max(name.length, 5) : Math.max(longest(name), Math.ceil(name.length / 2) + 2)
-const size = (count: number) => ({ "--longest": count }) as CSSProperties
-
-/** One side of a spread. When its words do not fit, the type goes down a size first; only then does the page scroll. */
-function Page({ children, className = "" }: { children: ReactNode, className?: string }) {
-  const page = useRef<HTMLDivElement>(null)
-  // Also after each render, because the saved details arrive after the page does.
-  useLayoutEffect(() => fit(page.current))
-  useEffect(() => {
-    const again = () => fit(page.current)
-    const observer = new ResizeObserver(again)
-    observer.observe(page.current!)
-    document.fonts.ready.then(again)
-    return () => observer.disconnect()
-  }, [])
-  return <div ref={page} className={`${styles.page} ${className}`}>{children}</div>
-}
-
-function Title({ children, as: Tag = "h2" }: { children: string, as?: "h2" | "h3" }) {
-  return <Tag className={styles.title} style={size(longest(children))} tabIndex={-1}>{children}</Tag>
-}
 
 function Text({ text }: { text: string }) {
   return lines(text).map((line, index) => <p key={index}>{line}</p>)
 }
 
-function Details({ work }: { work: Work }) {
-  const facts = [work.tools.join(", "), work.dates].filter(Boolean)
-  return <div className={styles.body}>
-    <div className={styles.lead}><Text text={work.text}/></div>
-    {facts.map(fact => <p key={fact}>{fact}</p>)}
-    {(work.live || work.url) && <p className={styles.links}>
-      {work.live && <a href={work.live} aria-label={`Open ${work.title}`}>Open</a>}
-      {work.url && <a href={work.url} aria-label={`Source of ${work.title}`}>Source</a>}
-    </p>}
-  </div>
+function Links({ item }: { item: Item }) {
+  if (!item.live && !item.url) return null
+  return <p className={styles.links}>
+    {item.live && <a href={item.live} aria-label={`Open ${item.title}`}>Open</a>}
+    {item.url && <a href={item.url} aria-label={`Source of ${item.title}`}>Source</a>}
+  </p>
 }
 
-function Entries({ entries }: { entries: Entry[] }) {
-  return <ul className={styles.entries}>{entries.map((entry, index) => {
-    const about = [entry.title && entry.place, entry.dates].filter(Boolean).join(", ")
-    const title = entry.title || entry.place
-    return <li key={index}>
-      {title && <h3>{title}</h3>}
-      {about && <p>{about}</p>}
-      <Text text={entry.text}/>
-    </li>
-  })}</ul>
-}
+const Facts = ({ item }: { item: Item }) => <div className={styles.facts}>{item.facts.map(fact => <p key={fact}>{fact}</p>)}<Links item={item}/></div>
 
-const Records = ({ group, as }: { group: Group, as?: "h3" }) => <Page><Title as={as}>{group.title}</Title><Entries entries={group.entries}/></Page>
-const Skills = ({ skills }: { skills: string[] }) => <ul className={styles.skills}>{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
-
-function Pages({ spread, person, contents }: { spread: Spread, person: Person, contents: ReactNode }) {
+function Content({ slide, slides, person }: { slide: Slide, slides: Slide[], person: Person }) {
   const line = coverLine(person)
-  switch (spread.kind) {
+  switch (slide.kind) {
     case "cover": {
-      const name = <span style={size(measure(person.name))}>{person.name}</span>
-      // The name runs across the fold, so each page carries its own half of it.
-      return <>
-        <Page className={styles.cover}>
-          <h1 className={styles.name} tabIndex={-1}>{name}</h1>
-          {person.photo
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <div className={styles.photo}><img src={person.photo.src} alt={person.name} style={crop({ ...person.photo, y: person.photo.y ?? 25 })}/></div>
-            : line && <p className={styles.headline}>{line}</p>}
-        </Page>
-        <Page className={styles.cover}>
-          <div className={`${styles.name} ${styles.half}`} aria-hidden="true">{name}</div>
-          <div className={styles.inside}>
-            {person.photo && line && <p className={styles.headline}>{line}</p>}
-            {contents}
+      const parts = slides.slice(1).filter((other, index, all) => all.findIndex(one => one.part === other.part) === index)
+      return <div className={styles.cover} data-photo={person.photo ? "" : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {person.photo && <div className={styles.photo}><img src={person.photo.src} alt={person.name} style={crop({ ...person.photo, y: person.photo.y ?? 25 })}/></div>}
+        <div className={styles.front}>
+          <h1 style={room(person.name)} tabIndex={-1}><Words>{person.name}</Words></h1>
+          <div className={styles.foot}>
+            {line && <p className={styles.lead}>{line}</p>}
+            {!slides.some(other => other.kind === "about") && person.skills.length > 0 && <p>{person.skills.join(", ")}</p>}
+            <nav aria-label="Contents"><ul>{parts.map(part => <li key={part.id}><a href={`#${part.id}`}>{part.part}</a></li>)}</ul></nav>
           </div>
-        </Page>
-      </>
+        </div>
+      </div>
     }
-    case "about": {
-      const both = spread.subject === "About" && person.skills.length > 0
+    case "about":
       return <>
-        <Page><Title>{spread.subject}</Title>{both && <div className={styles.lead}><Text text={person.about}/></div>}</Page>
-        <Page>{both && <Title as="h3">Skills</Title>}{person.skills.length > 0 ? <Skills skills={person.skills}/> : <div className={styles.lead}><Text text={person.about}/></div>}</Page>
+        <h2 tabIndex={-1} style={room(slide.part)}>{slide.part}</h2>
+        <div className={styles.lead}><Text text={person.about}/></div>
+        {person.skills.length > 0 && <ul className={styles.skills}>{person.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>}
       </>
-    }
-    case "job": {
-      const { title, place, dates, text } = spread.job
-      const about = [title && place, dates].filter(Boolean)
-      const facts = <div className={styles.lead}>{about.map(fact => <p key={fact}>{fact}</p>)}</div>
+    case "items": {
+      const [only] = slide.items
+      if (slide.items.length === 1) return <>
+        <h2 tabIndex={-1} style={room(only.title || slide.part)}><Words>{only.title || slide.part}</Words></h2>
+        <div className={styles.one}>
+          <Facts item={only}/>
+          <div className={styles.lead}><Text text={only.text}/></div>
+        </div>
+      </>
       return <>
-        <Page><Title>{title || place || spread.subject}</Title>{text && facts}</Page>
-        <Page>{text ? <ul className={styles.points}>{lines(text).map((line, index) => <li key={index}>{line}</li>)}</ul> : facts}</Page>
+        <h2 className={styles.part} tabIndex={-1} style={room(slide.part)}>{slide.part}</h2>
+        <ul className={styles.rows}>{slide.items.map((item, index) => <li key={index}>
+          <div><h3 style={room(item.title)}><Words>{item.title}</Words></h3><Facts item={item}/></div>
+          {item.text && <div><Text text={item.text}/></div>}
+        </li>)}</ul>
       </>
     }
-    case "work": {
-      const [first, second] = spread.pair
-      return <>
-        <Page><Title>{first.title}</Title>{second && <Details work={first}/>}</Page>
-        <Page>{second && <Title as="h3">{second.title}</Title>}<Details work={second ?? first}/></Page>
-      </>
-    }
-    case "records":
-      return spread.right
-        ? <><Records group={spread.left}/><Records group={spread.right} as="h3"/></>
-        : <><Page><Title>{spread.left.title}</Title></Page><Page><Entries entries={spread.left.entries}/></Page></>
     case "contact":
       return <>
-        <Page><Title>Contact</Title>{person.location && <div className={styles.lead}><p>{person.location}</p></div>}</Page>
-        <Page><ul className={styles.contact}>{person.links.map(link => <li key={link.href}>
-          <span>{link.label}</span>
-          <a href={link.href} style={size(link.text.length)}>{link.text}</a>
-        </li>)}</ul></Page>
+        <h2 tabIndex={-1} style={room("Contact")}>Contact</h2>
+        <ul className={styles.contact}>
+          {person.links.map(link => <li key={link.href}><span>{link.label}</span><a href={link.href} style={room(link.text)}><Words>{link.text}</Words></a></li>)}
+          {person.location && <li><span>Location</span><p style={room(person.location)}>{person.location}</p></li>}
+        </ul>
       </>
   }
 }
 
-/** The argument: let me take you through it. A booklet for an interview or a call, turned page by page. */
+/** The argument: let me take you through it. Slides for an interview or a call, one subject at a time. */
 export function Walkthrough({ person }: DesignProps) {
   const ready = useSyncExternalStore(never, () => true, () => false)
   const hash = useHash()
-  const spreads = useMemo(() => toSpreads(person), [person])
-  const current = Math.max(0, spreads.findIndex(spread => spread.id === hash))
+  const slides = useMemo(() => toSlides(person), [person])
+  const current = Math.max(0, slides.findIndex(slide => slide.id === hash))
   const stage = useRef<HTMLElement>(null)
   const book = useRef<HTMLDivElement>(null)
   const shown = useRef(current)
   const tabs = useRef<HTMLUListElement>(null)
-  /** Set by a turn the reader made. Opening a link or loading saved details changes the page without one. */
+  /** Set by a turn the reader made. Opening a link or loading saved details changes the slide without one. */
   const asked = useRef<{ focus: boolean } | null>(null)
   const finish = useRef<() => void>(undefined)
   const touch = useRef<{ x: number, y: number } | null>(null)
+  const parts = slides.filter((slide, index) => slides[index - 1]?.part !== slide.part)
+  const label = `${slides[current].part}, ${current + 1} of ${slides.length}`
 
   const open = useCallback((index: number, focus = true) => {
-    const next = spreads[index]
-    if (!next) return
+    if (!slides[index]) return
     asked.current = { focus }
-    setHash(next.id)
-  }, [spreads])
+    setHash(slides[index].id)
+  }, [slides])
+
+  // After each render, because the saved details arrive after the page does.
+  useLayoutEffect(() => { for (const slide of book.current?.children ?? []) fit(slide as HTMLElement) })
+  useEffect(() => {
+    const again = () => { for (const slide of book.current?.children ?? []) fit(slide as HTMLElement) }
+    const observer = new ResizeObserver(again)
+    observer.observe(book.current!)
+    document.fonts.ready.then(again)
+    return () => observer.disconnect()
+  }, [])
 
   useLayoutEffect(() => {
     const before = shown.current
@@ -160,13 +123,12 @@ export function Walkthrough({ person }: DesignProps) {
     finish.current?.()
     const request = asked.current
     asked.current = null
-    const tab = tabs.current?.children[current] as HTMLElement | undefined
+    const tab = tabs.current?.querySelector<HTMLElement>("[aria-current]")
     if (tab) tabs.current!.scrollLeft = tab.offsetLeft - (tabs.current!.clientWidth - tab.offsetWidth) / 2
     if (!request) return
-    const all = book.current.children as unknown as HTMLElement[]
-    const from = all[before], to = all[current]
-    if (from && to && !matchMedia("(prefers-reduced-motion: reduce)").matches) finish.current = turn(from, to, current > before)
-    if (request.focus) to?.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true })
+    const from = book.current.children[before] as HTMLElement | undefined, to = book.current.children[current] as HTMLElement
+    if (from && !matchMedia("(prefers-reduced-motion: reduce)").matches) finish.current = turn(from, to, current > before)
+    if (request.focus) to.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true })
   }, [current])
 
   useEffect(() => {
@@ -191,26 +153,28 @@ export function Walkthrough({ person }: DesignProps) {
     if (step) open(current + step, false)
   }
 
-  const contents = <nav className={styles.contents} aria-label="Contents"><ul>{spreads.slice(1).map((spread, index) => <li key={spread.id}>
-    <a href={`#${spread.id}`} onClick={event => { event.preventDefault(); open(index + 1) }}>{spread.label}</a>
-  </li>)}</ul></nav>
-
   return <main ref={stage} className={`${styles.stage} ${besley.variable}`} data-ready={ready || undefined}>
     <div ref={book} className={styles.book}
+      onClick={event => {
+        const link = (event.target as Element).closest<HTMLAnchorElement>("a[href^='#']")
+        if (!link || event.metaKey || event.ctrlKey) return
+        event.preventDefault()
+        open(slides.findIndex(slide => slide.id === link.hash.slice(1)))
+      }}
       onTouchStart={event => { touch.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null }}
       onTouchEnd={lift}>
-      {spreads.map((spread, index) => <section key={spread.id} id={ready ? undefined : spread.id} aria-label={spread.label} className={styles.spread} data-paper={spread.paper} data-away={(ready && index !== current) || undefined} inert={ready && index !== current}>
-        <Pages spread={spread} person={person} contents={contents}/>
+      {slides.map((slide, index) => <section key={slide.id} id={ready ? undefined : slide.id} aria-label={slide.part} className={styles.slide} data-paper={slide.paper} data-away={(ready && index !== current) || undefined} inert={ready && index !== current}>
+        <Content slide={slide} slides={slides} person={person}/>
       </section>)}
     </div>
-    <nav className={styles.edge} aria-label="Pages" hidden={!ready}>
-      {/* The edges of the pages, each in the colour of its paper. */}
-      <ul ref={tabs}>{spreads.map((spread, index) => <li key={spread.id} data-current={index === current || undefined}>
-        <button type="button" data-paper={spread.paper} data-subject={spread.subject} aria-label={spread.label.startsWith(spread.subject) ? spread.label : `${spread.subject}: ${spread.label}`} aria-current={index === current ? "page" : undefined} onClick={() => open(index)}>{index === current && spread.subject}</button>
+    <nav className={styles.bar} aria-label="Slides" hidden={!ready}>
+      <ul ref={tabs}>{parts.map(({ id, part }) => <li key={id}>
+        <button type="button" data-open={id} aria-current={part === slides[current].part ? "page" : undefined} onClick={() => open(slides.findIndex(slide => slide.id === id))}>{part}</button>
       </li>)}</ul>
+      <span aria-hidden="true">{current + 1} of {slides.length}</span>
       <button type="button" disabled={current === 0} onClick={() => open(current - 1, false)}>Previous</button>
-      <button type="button" disabled={current === spreads.length - 1} onClick={() => open(current + 1, false)}>Next</button>
+      <button type="button" disabled={current === slides.length - 1} onClick={() => open(current + 1, false)}>Next</button>
     </nav>
-    <p className={styles.live} aria-live="polite">{ready && spreads[current].label}</p>
+    <p className={styles.live} aria-live="polite">{ready && label}</p>
   </main>
 }

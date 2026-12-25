@@ -1,6 +1,6 @@
 ---
 name: portfolio-templates
-description: Rules for building, redesigning or reviewing the five portfolio designs in this repo (Hello, Feature, Path, Proof, Walkthrough), the gallery, the details screen, resume import and the website download. Use together with product-design-rules for any change under templates/ or the [username] page.
+description: Rules for building, redesigning or reviewing the six portfolio designs in this repo (Hello, Feature, Path, Proof, Walkthrough, Simple), the gallery, the details screen, resume import and the website download. Use together with product-design-rules for any change under templates/ or the [username] page.
 ---
 
 # Portfolio templates
@@ -16,19 +16,20 @@ description: Rules for building, redesigning or reviewing the five portfolio des
 3. Read the owner's saved design bookmarks when asked to use them: `~/Documents/Codex/2026-12-24/new-chat/outputs/x-bookmarks-projects/06-design-ui-and-portfolios.md` and `07-creative-media-motion-and-games.md`. Use techniques, never copy an existing person's portfolio.
 4. Render the page with the real GitHub-only profile first. That is the state most people see, and the emptiest.
 
-## The five designs (`templates/five/`)
+## The six designs (`templates/five/`)
 
 Each makes one argument, and that argument decides the first screen and the reading order. Finishing a design must not change its argument.
 
 | Design | Argument | First screen |
 |---|---|---|
 | Feature | Judge me by one piece of work | The lead project, person as byline |
-| Hello | Meet me before you read about me | Large photo beside the person's own words |
+| Hello | Meet me before you read about me | Large photo beside the person's own words, with their repositories starting below |
 | Path | See how I got here | Chart of their years, to scale |
 | Proof | Every skill I list, I have used | Skills as display type, evidence beside them |
-| Walkthrough | Let me take you through it | Booklet turned page by page |
+| Walkthrough | Let me take you through it | The whole name on one slide |
+| Simple | Everything about me, on one plain page | Name, headline, about and the first job |
 
-**Hello is finished; keep its identity.** One yellow ground (#ffc83d) ending in ink (#161616), Hedvig Letters Serif with its Sans, one weight, and one motif: printed dots. The photo arrives out of dots, one edge stays dissolved, and the foot of the page dissolves into ink without covering the face. No second colour, card or ornament.
+**Hello: keep its identity.** One yellow ground (#ffc83d) ending in ink (#161616), Hedvig Letters Serif with its Sans, and one motif: printed dots. The photo arrives out of dots, one edge stays dissolved, and the foot of the page dissolves into ink. It must read as a developer's page (the owner asked): repositories come first under their real names in Spline Sans Mono, with tools, stars and years, and the stack is counted in dots, one per job or project that used the tool. Mono is only for repository names and addresses.
 
 **Feature is finished; keep its identity.** White page, ink #141414, Familjen Grotesk, and one system: every tool has one shape and one ink (`forms.tsx`), printed over each other so overlaps make a third colour. The same mark means the same tool in the poster, the rows and the skills. No other colour or ornament, and never a shape that stands for nothing.
 
@@ -36,7 +37,11 @@ Each makes one argument, and that argument decides the first screen and the read
 
 **Proof is finished; keep its identity.** Pink #ff9ec7 and ink, Archivo in its narrow width, and one rule: white means proven. The chosen skill gets a white marker stroke wherever it was used, and its evidence sits on a white sheet, where the stroke is pink. A skill nothing else mentions is only listed under "Also used"; never invent evidence for it.
 
-**Walkthrough is finished; keep its identity.** A booklet set in Besley, one coloured paper per part (red cover and contact, sky about and records, white jobs, navy work), the name printed across the fold, and pages that turn around it. The coloured page edges are the index. One screen tall, no page scroll. Page Up and Page Down work because presentation remotes send them. Tailwind's reset forces `[hidden]` to `display: none !important`, so spreads use `data-away`.
+**Walkthrough was redone after the owner rejected the booklet.** The old cover split the name across two pages, and it came apart whenever there was no photo. Never split a name, a word or a sheet again. Now: slides set in Besley, one undivided colour per part (red cover and contact, sky about and education, white jobs, navy work), plain section names as the index, short entries grouped so no slide is nearly empty, and type that grows or shrinks (`fit`) to fill the slide. One screen tall. Page Up and Page Down work because presentation remotes send them.
+
+**Simple: keep it plain.** One typeface (Onest), three sizes (20, 16, 14), two greys, gaps in multiples of 8, no colour or ornament. It shows every fact the person gave.
+
+**The making screen** (`making.tsx`) shows between choosing a design and seeing it. It lives in the `[username]` layout so it survives the navigation, plays for about 2.5 seconds and leaves only when the design is ready. A new design needs a drawing there.
 
 A design is connected in three places: `catalog.ts`, `five/index.tsx`, and a cover in `gallery.tsx`.
 
@@ -69,6 +74,7 @@ They all read one `Person` from `person.ts`, which already removes hidden projec
 
 ## Traps already hit
 
+- **Names get cut in two.** Real repositories are called `OPENBETTERSWARM`, `FSD_PROJECT` and `Weather-Data-Analysis-Power-BI-Dashboard-`. Size every large name with `room()` or `widest()` from `five/widths.ts` and wrap it in `<Words>`. Check with the `shout` sample: capitals, no photo, GitHub only.
 - **PDF text has no blank lines.** Entries are split by date ranges in `splitEntries`. Add a test with the failing text before changing it.
 - **PDF words arrive in pieces.** Add a space only when there is a real gap, or "MAI-AMAN" becomes "MAI - AMAN" and links break.
 - **"Languages:" under Skills is a skill group**, not a new section.

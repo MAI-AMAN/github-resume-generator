@@ -1,0 +1,147 @@
+/* Three sizes: 20 for the name, 16 to read, 14 for dates. Two greys do the rest. Every gap is a multiple of 8. */
+.page {
+  --ink: #171717;
+  --quiet: #636363;
+
+  min-height: calc(100svh - var(--bar, 0px));
+  padding: clamp(40px, 11vh, 112px) 24px 96px;
+  background: #fff;
+  color: var(--quiet);
+  font: 400 16px/1.5 var(--simple-type), sans-serif;
+  overflow-wrap: break-word;
+}
+
+.page > * {
+  max-width: 624px;
+  margin-inline: auto;
+}
+
+.page :is(h1, h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 400;
+  list-style: none;
+}
+
+.page header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.photo {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page h1 {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.about {
+  margin-top: 32px;
+  color: var(--ink);
+}
+
+.about p + p {
+  margin-top: 16px;
+}
+
+.page section {
+  margin-top: 56px;
+}
+
+.page h2 {
+  margin-bottom: 16px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.page ul {
+  display: grid;
+  gap: 24px;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.row h3 {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.row > span {
+  flex: none;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.page a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #c4c4c4;
+  text-underline-offset: 4px;
+}
+
+.page a:hover {
+  text-decoration-color: currentColor;
+}
+
+.page a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.skills {
+  color: var(--ink);
+}
+
+.page .contact {
+  gap: 8px;
+}
+
+.contact li {
+  justify-content: flex-start;
+}
+
+.contact li > span {
+  width: 72px;
+  font-size: 16px;
+}
+
+.contact a {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .row:not(li) {
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+}
