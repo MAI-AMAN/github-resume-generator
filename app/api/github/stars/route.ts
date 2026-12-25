@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Settings } from '@/lib/config/settings';
-
-const REPO_OWNER = 'kartiklabhshetwar';
-const REPO_NAME = 'foliox';
+import { REPO_SLUG } from '@/lib/config/site';
 
 export async function GET() {
   try {
@@ -15,7 +13,7 @@ export async function GET() {
     }
 
     const response = await fetch(
-      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`,
+      `https://api.github.com/repos/${REPO_SLUG}`,
       {
         headers,
         next: { revalidate: 300 },

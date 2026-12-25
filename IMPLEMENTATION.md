@@ -1,10 +1,10 @@
-# Foliox Implementation Guide
+# Portfolio Generator Implementation Guide
 
-This document describes the architecture, implementation details, and technical decisions for the Foliox portfolio generator.
+This document describes the architecture, implementation details, and technical decisions for Portfolio Generator.
 
 ## Architecture Overview
 
-Foliox is built with:
+Portfolio Generator is built with:
 - **Next.js 16** with App Router for server-side rendering and API routes
 - **TypeScript** for type safety and better developer experience
 - **Vercel AI SDK** with Groq provider for AI-powered content generation
@@ -16,7 +16,7 @@ Foliox is built with:
 ## Project Structure
 
 ```
-foliox/
+github-resume-generator/
 ├── app/
 │   ├── (portfolio)/
 │   │   └── [username]/
@@ -83,14 +83,14 @@ Fetches GitHub user profile with AI-generated bio and SEO metadata.
 **Response:**
 ```json
 {
-  "username": "kartiklabhshetwar",
-  "name": "Kartik Labhshetwar",
+  "username": "octocat",
+  "name": "The Octocat",
   "bio": "software engineer",
   "avatar_url": "https://...",
   "location": "India",
   "email": null,
   "website": "https://...",
-  "twitter_username": "kartik",
+  "twitter_username": null,
   "company": "@company",
   "followers": 100,
   "following": 50,
@@ -242,11 +242,11 @@ Fetches LinkedIn profile data.
 **Response:**
 ```json
 {
-  "username": "kartiklabhshetwar",
-  "name": "Kartik Labhshetwar",
+  "username": "octocat",
+  "name": "The Octocat",
   "headline": "Full-stack Developer",
   "location": "India",
-  "profile_url": "https://linkedin.com/in/kartik017",
+  "profile_url": "https://linkedin.com/in/your-profile",
   "avatar_url": "https://...",
   "summary": "...",
   "experience": [],
@@ -382,11 +382,13 @@ Maps custom URL slugs to GitHub usernames:
 ## Environment Variables
 
 Required:
-- `GROQ_API_KEY`: Groq API key for AI generation
 - `API_KEYS`: Comma-separated list of API keys for authentication
 - `DATABASE_URL`: PostgreSQL connection string
+- `NEXT_PUBLIC_API_URL`: The address the app is served from (required in production, read at build time)
+- `BETTER_AUTH_SECRET`: A long random string that protects sign-in sessions (required in production)
 
 Optional:
+- `GROQ_API_KEY`: Groq API key for AI generation
 - `GITHUB_TOKEN`: GitHub personal access token (increases rate limits)
 - `CACHE_ENABLED`: Enable/disable caching (default: true)
 - `DEFAULT_CACHE_TTL`: Cache time-to-live in seconds (default: 3600)
@@ -442,24 +444,25 @@ npm run build
 
 1. Push code to GitHub
 2. Import project in Vercel
-3. Set all environment variables in Vercel dashboard
-4. Deploy
+3. Set the environment variables in the Vercel dashboard, including `NEXT_PUBLIC_API_URL` with the production address
+4. Run `npx prisma db push` with `DATABASE_URL` set to the production database
+5. Deploy
 
-The application will automatically run database migrations on first deployment.
+The build does not change the database.
 
 ### Other Platforms
 
 1. Set up a PostgreSQL database
 2. Configure all environment variables
 3. Run `npm run build` to build the application
-4. Run `npx prisma migrate deploy` to apply migrations
+4. Run `npx prisma db push` to create the tables
 5. Start the application with `npm start`
 
 ## Troubleshooting
 
 ### Environment Validation Failed
-- Ensure all required environment variables are set in `.env.local`
-- Check that `GROQ_API_KEY`, `API_KEYS`, and `DATABASE_URL` are not empty
+- Ensure all required environment variables are set in `.env`
+- Check that `API_KEYS` and `DATABASE_URL` are not empty
 
 ### Invalid API Key
 - Verify `X-API-Key` header matches one of the keys in `API_KEYS`
@@ -472,7 +475,7 @@ The application will automatically run database migrations on first deployment.
 
 ### Database Connection Issues
 - Verify `DATABASE_URL` is correct and database is accessible
-- Ensure migrations have been run with `npx prisma migrate dev`
+- Ensure the tables exist by running `npx prisma db push`
 
 ### Custom URL Not Working
 - Verify the custom URL was registered successfully

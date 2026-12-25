@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { SITE_NAME } from '@/lib/config/site';
 import Link from 'next/link';
 import { FaGithub, FaEnvelope, FaLinkedin, FaXTwitter, FaGlobe } from 'react-icons/fa6';
 import { FaMapMarkerAlt } from 'react-icons/fa';
@@ -62,10 +63,7 @@ export function IntroductionSection({ profile }: IntroductionSectionProps) {
       <SectionBorder className="absolute bottom-0 left-0 right-0" />
       <div className="flex items-center justify-between mb-6">
         <Link href="/" className="hover:opacity-80 transition-opacity">
-        <span className="text-xl text-foreground font-bold">
-              <span className="font-[var(--font-playfair)] italic">folio</span>
-              <span className="font-sans">x</span>
-        </span>
+          <span className="text-base sm:text-xl text-foreground font-bold">{SITE_NAME}</span>
         </Link>
         <div className="flex items-center gap-2">
           <UserMenu />

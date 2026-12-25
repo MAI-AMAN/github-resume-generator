@@ -1,6 +1,6 @@
-# Contributing to Foliox
+# Contributing to Portfolio Generator
 
-Thank you for your interest in contributing to Foliox! This document provides guidelines and instructions for contributing to the project.
+Thank you for your interest in contributing to Portfolio Generator! This document provides guidelines and instructions for contributing to the project.
 
 ## Code of Conduct
 
@@ -59,8 +59,8 @@ Feature suggestions are welcome! Please open an issue with:
 
 1. Fork and clone the repository:
    ```bash
-   git clone https://github.com/your-username/foliox.git
-   cd foliox
+   git clone https://github.com/your-username/github-resume-generator.git
+   cd github-resume-generator
    ```
 
 2. Install dependencies:
@@ -68,15 +68,11 @@ Feature suggestions are welcome! Please open an issue with:
    npm install
    ```
 
-3. Set up environment variables:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Edit `.env.local` with your configuration.
+3. Create a `.env` file in the project root. The README lists the variables.
 
 4. Set up the database:
    ```bash
-   npx prisma migrate dev
+   npx prisma db push
    npx prisma generate
    ```
 
@@ -119,10 +115,10 @@ Feature suggestions are welcome! Please open an issue with:
 
 ### Database
 
-- Use Prisma migrations for schema changes
+- Edit `prisma/schema.prisma`, then run `npx prisma db push`. This repository has no migration files
 - Add indexes for frequently queried fields
-- Keep migrations focused and atomic
-- Test migrations on a copy of production data
+- Keep schema changes focused
+- Test schema changes on a copy of production data
 
 ### Components
 
@@ -205,7 +201,7 @@ If you have questions about contributing:
 
 ## License
 
-By contributing to Foliox, you agree that your contributions will be licensed under the GNU General Public License v3.0.
+By contributing to Portfolio Generator, you agree that your contributions will be licensed under the GNU General Public License v3.0.
 
-Thank you for contributing to Foliox!
+Thank you for contributing to Portfolio Generator!
 

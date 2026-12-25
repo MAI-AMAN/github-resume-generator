@@ -1,5 +1,6 @@
 "use client"
 
+import { portfolioPath } from "@/templates/catalog"
 import { useState, useEffect, useRef } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Image from "next/image"
@@ -11,6 +12,7 @@ import { FaMapMarkerAlt, FaBuilding, FaUsers } from "react-icons/fa"
 import { FaStar } from "react-icons/fa"
 import Link from "next/link"
 import { trackEvent } from "@/lib/utils/analytics"
+import { OWNER_URL, REPO_URL, SITE_NAME } from "@/lib/config/site"
 import { useDebounce } from "@/lib/utils/debounce"
 import { GitHubLoginButton } from "@/components/auth/github-login-button"
 import { UserMenu } from "@/components/auth/user-menu"
@@ -59,7 +61,7 @@ export default function LandingPage() {
         if (response.ok) {
           const data = await response.json();
           if (data.username) {
-            router.push(`/${data.username}`);
+            router.push(portfolioPath(data.username, "gallery"));
           }
         }
       } catch {
@@ -176,7 +178,7 @@ export default function LandingPage() {
     })
 
     setIsLoading(true)
-    router.push(`/${username.trim()}`)
+    router.push(portfolioPath(username.trim().replace(/^@/, ""), "gallery"))
   }
 
   return (
@@ -185,9 +187,8 @@ export default function LandingPage() {
       <header className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-[826px] px-4">
         <div className="flex w-full flex-row items-center justify-between gap-3 rounded-full border border-white/20 px-3 py-2.5 backdrop-blur-lg bg-white/10 transition-colors duration-1000 md:gap-4 md:px-3.5 md:py-3">
           <Link href="/" className="flex items-center hover:opacity-80 transition-opacity ml-2.5 md:ml-3">
-            <span className="text-lg md:text-xl text-white font-bold">
-              <span className="font-[var(--font-playfair)] italic font-normal">folio</span>
-              <span className="font-sans">x</span>
+            <span className="text-base md:text-xl text-white font-bold whitespace-nowrap">
+              {SITE_NAME}
             </span>
           </Link>
 
@@ -195,7 +196,7 @@ export default function LandingPage() {
             <UserMenu />
             <GitHubLoginButton />
             <Link
-              href="https://github.com/MAI-AMAN"
+              href={REPO_URL}
               target="_blank"
               rel="noreferrer"
               className="hidden md:flex items-center justify-center gap-1.5 outline-none transition-colors border border-transparent text-white px-2.5 py-1.5 rounded-full bg-gray-900 hover:bg-gray-700 active:bg-gray-600 text-xs md:text-sm lg:px-4 lg:py-2.5 lg:text-base tracking-normal whitespace-nowrap cursor-pointer relative group overflow-visible"
@@ -214,7 +215,7 @@ export default function LandingPage() {
               <FaStar className="absolute h-2 w-2 text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500 top-1/2 -right-2 animate-sparkle-float" style={{ animationDelay: '0.6s' }} />
             </Link>
             <Link
-              href="https://github.com/MAI-AMAN"
+              href={REPO_URL}
               target="_blank"
               rel="noreferrer"
               className="md:hidden flex items-center justify-center gap-1 outline-none transition-colors border border-transparent text-white px-2.5 py-1.5 rounded-full bg-gray-900 hover:bg-gray-700 active:bg-gray-600 text-xs tracking-normal whitespace-nowrap cursor-pointer relative group overflow-visible"
@@ -256,13 +257,12 @@ export default function LandingPage() {
                   <div className="flex w-full flex-col items-center justify-center text-center">
                     <div className="flex flex-col items-center gap-3 md:gap-8">
                       <div className="flex flex-col items-center gap-3 md:gap-8">
-                        <h1 className="text-5xl md:text-7xl font-bold text-white">
-                          <span className="font-[var(--font-playfair)] italic font-normal">folio</span>
-                          <span className="font-sans">x</span>
+                        <h1 className="text-5xl md:text-7xl font-bold text-white text-balance">
+                          {SITE_NAME}
                         </h1>
                       </div>
                       <p className="text-base md:text-2xl px-5 md:px-10 font-normal text-white tracking-normal opacity-80 max-w-2xl">
-                        Turn your GitHub into a stunning portfolio. Powered by AI, zero coding required.
+                        Enter your GitHub username to preview portfolio designs.
                       </p>
                     </div>
                   </div>
@@ -281,7 +281,7 @@ export default function LandingPage() {
                           disabled={isLoading}
                         />
                       </div>
-                      <Button type="submit" className="rounded-3xl" disabled={!username || isLoading}>
+                      <Button type="submit" className="rounded-3xl" disabled={!username.trim().replace(/^@/, "") || isLoading}>
                         {isLoading ? "Generating..." : "Generate"}
                       </Button>
                     </form>
@@ -354,10 +354,10 @@ export default function LandingPage() {
                   <div className="pt-4 text-sm text-white/80">
                     <span className="mr-2">Try example:</span>
                     <button
-                      onClick={() => setUsername("t3dotgg")}
+                      onClick={() => setUsername("octocat")}
                       className="underline hover:text-white transition-colors"
                     >
-                      Theo Browne
+                      The Octocat
                     </button>
                   </div>
                 </div>
@@ -373,8 +373,7 @@ export default function LandingPage() {
             <div className="flex flex-col gap-4">
               <Link href="/" className="hover:opacity-80 transition-opacity">
                 <span className="text-2xl md:text-3xl text-foreground font-bold">
-                  <span className="font-[var(--font-playfair)] italic font-normal">folio</span>
-                  <span className="font-sans">x</span>
+                  {SITE_NAME}
                 </span>
               </Link>
             </div>
@@ -388,7 +387,7 @@ export default function LandingPage() {
                     </h3>
                   </Link>
                   <a
-                    href="https://github.com/kartiklabhshetwar/foliox"
+                    href={REPO_URL}
                     target="_blank"
                     rel="noreferrer"
                     className="group"
@@ -404,7 +403,7 @@ export default function LandingPage() {
                 <h2 className="text-base font-semibold text-foreground">Resources</h2>
                 <div className="flex flex-col gap-3">
                   <a
-                    href="https://github.com/kartiklabhshetwar/foliox#readme"
+                    href={`${REPO_URL}#readme`}
                     target="_blank"
                     rel="noreferrer"
                     className="group"
@@ -414,7 +413,7 @@ export default function LandingPage() {
                     </h3>
                   </a>
                   <a
-                    href="https://github.com/kartiklabhshetwar/foliox/blob/main/CONTRIBUTING.md"
+                    href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
                     target="_blank"
                     rel="noreferrer"
                     className="group"
@@ -424,7 +423,7 @@ export default function LandingPage() {
                     </h3>
                   </a>
                   <a
-                    href="https://github.com/kartiklabhshetwar/foliox/blob/main/IMPLEMENTATION.md"
+                    href={`${REPO_URL}/blob/main/IMPLEMENTATION.md`}
                     target="_blank"
                     rel="noreferrer"
                     className="group"
@@ -440,7 +439,7 @@ export default function LandingPage() {
                 <h2 className="text-base font-semibold text-foreground">Company</h2>
                 <div className="flex flex-col gap-3">
                   <a
-                    href="https://github.com/kartiklabhshetwar"
+                    href={OWNER_URL}
                     target="_blank"
                     rel="noreferrer"
                     className="group"
@@ -450,7 +449,7 @@ export default function LandingPage() {
                     </h3>
                   </a>
                   <a
-                    href="https://github.com/kartiklabhshetwar/foliox/blob/main/LICENSE"
+                    href={`${REPO_URL}/blob/main/LICENSE`}
                     target="_blank"
                     rel="noreferrer"
                     className="group"
@@ -460,7 +459,7 @@ export default function LandingPage() {
                     </h3>
                   </a>
                   <a
-                    href="https://github.com/kartiklabhshetwar/foliox/issues"
+                    href={`${REPO_URL}/issues`}
                     target="_blank"
                     rel="noreferrer"
                     className="group"

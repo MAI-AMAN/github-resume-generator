@@ -1,5 +1,6 @@
 "use client"
 
+import { portfolioPath, type TemplateId } from "@/templates/catalog"
 import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -14,10 +15,11 @@ import { Input } from "@/components/ui/input"
 import { FaShare, FaCopy, FaCheck, FaSpinner } from "react-icons/fa"
 
 interface ShareButtonProps {
+  template?: TemplateId
   username: string
 }
 
-export function ShareButton({ username }: ShareButtonProps) {
+export function ShareButton({ username, template = "orbital" }: ShareButtonProps) {
   const [copied, setCopied] = useState(false)
   const [open, setOpen] = useState(false)
   const [canShare, setCanShare] = useState(false)
@@ -32,14 +34,10 @@ export function ShareButton({ username }: ShareButtonProps) {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const baseUrl = window.location.origin
-      if (registeredSlug) {
-        setPortfolioUrl(`${baseUrl}/${registeredSlug}`)
-      } else {
-        setPortfolioUrl(`${baseUrl}/${username}`)
-      }
+      setPortfolioUrl(baseUrl + portfolioPath(registeredSlug || username, template))
       setCanShare(typeof navigator !== 'undefined' && 'share' in navigator)
     }
-  }, [username, registeredSlug])
+  }, [username, registeredSlug, template])
 
   const checkAvailability = useCallback(async (slug: string) => {
     if (!slug || slug.length < 3) {
@@ -161,7 +159,7 @@ export function ShareButton({ username }: ShareButtonProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
+        <Button variant="outline" size="sm" aria-label="Share portfolio" className="gap-2">
           <FaShare className="h-4 w-4" />
           <span className="hidden sm:inline">Share</span>
         </Button>

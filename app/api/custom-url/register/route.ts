@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createCustomUrl } from '@/lib/utils/custom-url';
 import { verifyUsername } from '@/lib/utils/user';
+import { isOwner } from '@/lib/utils/owner-check';
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,6 +23,12 @@ export async function POST(request: NextRequest) {
     }
 
     const validatedGithubUsername = verifyUsername(githubUsername);
+    if (!(await isOwner(request, validatedGithubUsername))) {
+      return NextResponse.json(
+        { success: false, error: `Sign in with GitHub as @${validatedGithubUsername} to claim a custom URL.` },
+        { status: 403 }
+      );
+    }
     const result = await createCustomUrl(customSlug, validatedGithubUsername);
 
     if (!result.success) {

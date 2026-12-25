@@ -1,14 +1,10 @@
+import "./portfolio.css"
+import { PortfolioTemplate } from "@/templates"
+import { Gallery } from "@/templates/gallery"
+import { cache } from "react"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { IntroductionSection } from "@/components/portfolio/introduction-section"
-import { CapabilitiesSection } from "@/components/portfolio/capabilities-section"
-import { WorkGallery } from "@/components/portfolio/work-gallery"
-import { ProofOfWorkSection } from "@/components/portfolio/proof-of-work-section"
-import { WorkExperienceSection } from "@/components/portfolio/work-experience-section"
-import { PRsByOrgSection } from "@/components/portfolio/prs-by-org-section"
-import { GetInTouchSection } from "@/components/portfolio/get-in-touch-section"
 import { PortfolioTracker } from "@/components/portfolio/portfolio-tracker"
-import DiagonalPattern from "@/components/portfolio/diagonal-pattern"
 import type { PortfolioData } from "@/types/portfolio"
 import type { PRByOrg } from "@/components/portfolio/prs-by-org-section"
 import { createAPIClient } from "@/lib/utils/api-client"
@@ -16,15 +12,16 @@ import { verifyUsername } from "@/lib/utils/user"
 import { getGithubUsernameByCustomSlug } from "@/lib/utils/custom-url"
 
 interface PageProps {
+  searchParams: Promise<{ template?: string }>
   params: Promise<{ username: string }>
 }
 
-async function fetchPortfolioData(username: string): Promise<PortfolioData | null> {
+const fetchPortfolioData = cache(async (username: string): Promise<PortfolioData | null> => {
   const apiKey = process.env.API_KEYS?.split(",")[0] || ""
   const client = createAPIClient(apiKey)
   
   return client.getFullPortfolio(username, { revalidate: 3600 })
-}
+})
 
 async function fetchPRsByOrg(username: string): Promise<PRByOrg[]> {
   try {
@@ -98,7 +95,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-export default async function PortfolioPage({ params }: PageProps) {
+export default async function PortfolioPage({ params, searchParams }: PageProps) {
+  const { template } = await searchParams
   const { username: rawUsername } = await params
   const username = await resolveUsername(rawUsername)
   
@@ -108,37 +106,19 @@ export default async function PortfolioPage({ params }: PageProps) {
   
   const [data, prsByOrg] = await Promise.all([
     fetchPortfolioData(username),
-    fetchPRsByOrg(username),
+    template === "gallery" ? [] : fetchPRsByOrg(username),
   ])
 
   if (!data) {
     notFound()
   }
 
-  const wasCached = data.profile.cached === true
+  if (template === "gallery") return <Gallery data={data}/>
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <PortfolioTracker username={username} wasCached={wasCached} />
-      <DiagonalPattern side="left" />
-      <DiagonalPattern side="right" />
-
-      <main className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
-        <IntroductionSection profile={data.profile} />
-        
-        <WorkExperienceSection profile={data.profile} />
-        
-        <CapabilitiesSection about={data.about} />
-        
-        <WorkGallery projects={data.projects} />
-
-        <ProofOfWorkSection username={username} />
-
-        <PRsByOrgSection prsByOrg={prsByOrg} username={username} />
-      </main>
-
-      <GetInTouchSection profile={data.profile} />
-    </div>
+    <>
+      <PortfolioTracker username={username} wasCached={data.profile.cached === true} />
+      <PortfolioTemplate template={template} data={data} prsByOrg={prsByOrg} />
+    </>
   )
 }
-

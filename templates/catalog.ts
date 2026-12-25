@@ -1,0 +1,23 @@
+export const catalog = [
+  { id: "console", title: "Console", description: "Browse projects like files in a dark developer workspace." },
+  { id: "deck", title: "Deck", description: "Pair your GitHub projects with a portrait, resume and LinkedIn profile." },
+  { id: "poster", title: "Poster", description: "Oversized lettering and bold, high-contrast project strips." },
+  { id: "trail", title: "Trail", description: "Follow a dated timeline from the latest projects back to the beginning." },
+  { id: "mosaic", title: "Mosaic", description: "An interactive dashboard of skills, statistics and filterable projects." },
+  { id: "orbital", title: "Orbital", description: "Interactive rings, cinematic lighting and a dark project index." },
+  { id: "liquid", title: "Liquid", description: "Frosted glass, soft color and a modular project grid." },
+  { id: "paper", title: "Paper", description: "Serif typography, ink on cream and a numbered archive." },
+] as const
+
+export type TemplateId = typeof catalog[number]["id"]
+
+export function portfolioPath(username: string, template: TemplateId | "gallery") {
+  const path = "/" + encodeURIComponent(username)
+  return template === "orbital" ? path : path + "?template=" + template
+}
+
+export function profileCounts(repositories: number, followers: number) {
+  const repos = repositories === 1 ? "1 public repository" : `${repositories.toLocaleString("en-US")} public repositories`
+  const audience = followers === 1 ? "1 follower" : `${followers.toLocaleString("en-US")} followers`
+  return `${repos} · ${audience}`
+}

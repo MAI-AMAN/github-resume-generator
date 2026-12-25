@@ -23,6 +23,7 @@ const PRS_BY_ORG_QUERY = `
           updatedAt
           repository {
             name
+            isPrivate
             owner {
               login
               avatarUrl
@@ -81,6 +82,7 @@ export class GitHubPRsByOrgFetcher {
               updatedAt: string;
               repository: {
                 name: string;
+                isPrivate: boolean;
                 owner: {
                   login: string;
                   avatarUrl: string;
@@ -103,6 +105,11 @@ export class GitHubPRsByOrgFetcher {
       for (const pr of result.user.pullRequests.nodes) {
         // Defensive: query already restricts to MERGED, but guard anyway.
         if (!pr.mergedAt) {
+          continue;
+        }
+
+        // The server token may see private repositories; this list is public.
+        if (pr.repository.isPrivate) {
           continue;
         }
 

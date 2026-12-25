@@ -134,7 +134,7 @@ export class GitHubProjectRanker {
       }
 
       const graphqlClient = getGraphQLClient(token);
-      const isAuthenticatedUser = userToken !== null;
+      const isAuthenticatedUser = Boolean(userToken);
       const query = isAuthenticatedUser ? REPO_DETAILS_QUERY_ALL : REPO_DETAILS_QUERY_PUBLIC;
 
       const result = await graphqlClient<{
@@ -225,13 +225,6 @@ export class GitHubProjectRanker {
   }
 
   static async getFeatured(username: string, userToken?: string | null): Promise<ProjectsData> {
-    const token = userToken || Settings.GITHUB_TOKEN;
-    if (!token) {
-      throw new Error(
-        'GITHUB_TOKEN is required. Please set it in your environment variables or authenticate.'
-      );
-    }
-
     try {
       const [allRepos, pinnedRepoNames] = await Promise.all([
         GitHubRepositoryFetcher.fetchAllRepositories(username, userToken),

@@ -39,8 +39,8 @@ export async function getCache<T>(key: string): Promise<T | null> {
     }
 
     if (cacheEntry.expiresAt < new Date()) {
-      await prisma.cache.delete({
-        where: { key },
+      await prisma.cache.deleteMany({
+        where: { key, expiresAt: cacheEntry.expiresAt },
       });
       return null;
     }
