@@ -38,14 +38,16 @@ github-resume-generator/
 │   │       └── route.ts                   # GET /api/screenshot
 │   ├── layout.tsx
 │   └── page.tsx                   # Landing page
-├── components/
-│   ├── portfolio/                 # Portfolio-specific components
-│   │   ├── hero-section.tsx
-│   │   ├── share-button.tsx      # Share dialog with custom URL creation
-│   │   ├── projects-section.tsx 
-│   │   ├── project-image.tsx     # Client component for project screenshots with fallback
-│   │   └── ...
-│   └── ui/                        # Reusable UI components (Shadcn)
+├── components/                    # Sign-in button, user menu, page tracking
+├── templates/
+│   ├── details.tsx                # The "Check your details" screen
+│   ├── gallery.tsx                # The "Choose a design" screen
+│   ├── deck-data.ts               # Resume reading and details saved in the browser
+│   └── five/                      # The five designs
+│       ├── person.ts              # What a design may show
+│       ├── live.tsx               # A design with its Download button
+│       ├── download.tsx           # Builds the single-file website
+│       └── behaviour.ts           # What the designs do when used, shared with the download
 ├── lib/
 │   ├── config/
 │   │   └── settings.ts            # Environment configuration with Zod validation
@@ -72,6 +74,15 @@ github-resume-generator/
 │   └── portfolio.ts             # Portfolio data types
 └── middleware.ts                  # API key auth + CORS
 ```
+
+## The Downloaded Website
+
+`templates/five/download.tsx` builds the file in the browser, so the details never leave it:
+
+1. The design is drawn afresh with `renderToStaticMarkup`. The result is the page a new visitor sees, without the owner's buttons, and readable without JavaScript.
+2. The page's stylesheets are fetched and `site-css.ts` keeps only the rules whose classes are on the page.
+3. Only the font files that hold letters used on the page are stored inside, as data URLs.
+4. Path, Proof and Walkthrough need a script. Its source is taken from `behaviour.ts` with `Function.toString()`, so each function there may only use its own arguments and the browser.
 
 ## API Endpoints
 

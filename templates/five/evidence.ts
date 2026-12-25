@@ -18,12 +18,6 @@ export function toEvidence(person: Person) {
 export const lineFor = (skill: string, { text }: Item) =>
   lines(text).find(line => names(skill, { title: "", text: line })) ?? lines(text)[0] ?? ""
 
-/** Splits text so that every odd part is the skill. */
-export function split(text: string, skill: string) {
-  const safe = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  return text.split(new RegExp(`(?<![\\w+#])(${safe})(?![\\w+#])`, skill.length < 4 ? "" : "i"))
-}
-
 /** Type size that lets the words fill the first screen, as a share of the column's width. */
 export function wallSize(words: string[]) {
   const letters = words.join(" ").length + 1

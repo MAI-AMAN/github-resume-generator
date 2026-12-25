@@ -7,6 +7,7 @@ import { crop } from "../deck-data"
 import type { DesignProps } from "."
 import { coverLine, toSpreads, type Group, type Spread } from "./booklet"
 import type { Person, Work } from "./person"
+import { fit, readOn, swiped, turn } from "./behaviour"
 import { setHash, useHash } from "./use-hash"
 import styles from "./walkthrough.module.css"
 
@@ -18,12 +19,6 @@ const longest = (text: string) => Math.max(4, ...text.split(/[\s/-]+/).map(word 
 /** Letters on the widest line: one line for a short name, about two for a long one. */
 export const measure = (name: string) => name.length <= 16 ? Math.max(name.length, 5) : Math.max(longest(name), Math.ceil(name.length / 2) + 2)
 const size = (count: number) => ({ "--longest": count }) as CSSProperties
-
-function fit(box: HTMLElement | null) {
-  if (!box) return
-  delete box.dataset.step
-  for (const step of ["1", "2"]) if (box.clientHeight && box.scrollHeight > box.clientHeight + 1) box.dataset.step = step
-}
 
 /** One side of a spread. When its words do not fit, the type goes down a size first; only then does the page scroll. */
 function Page({ children, className = "" }: { children: ReactNode, className?: string }) {
@@ -136,45 +131,6 @@ function Pages({ spread, person, contents }: { spread: Spread, person: Person, c
   }
 }
 
-/** Turns one leaf around the fold: the old page lifts to the middle, then the new one comes down from it. */
-function turn(from: HTMLElement, to: HTMLElement, forward: boolean) {
-  const [oldLeft, oldRight] = from.children as unknown as HTMLElement[]
-  const [newLeft, newRight] = to.children as unknown as HTMLElement[]
-  if (matchMedia("(max-width: 767px)").matches) {
-    from.dataset.turning = ""
-    to.style.zIndex = "4"
-    const slide = to.animate([{ transform: `translateX(${forward ? 100 : -100}%)` }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" })
-    const stop = () => {
-      slide.onfinish = null
-      slide.cancel()
-      to.style.zIndex = ""
-      delete from.dataset.turning
-    }
-    slide.onfinish = stop
-    return stop
-  }
-  const lift = forward ? oldRight : oldLeft, land = forward ? newLeft : newRight
-  const angle = (degrees: number) => `perspective(2600px) rotateY(${degrees}deg)`
-  const end = forward ? -90 : 90
-  from.dataset.turning = ""
-  lift.style.cssText = `z-index: 3; transform-origin: ${forward ? "left" : "right"} center`
-  land.style.cssText = `z-index: 3; transform-origin: ${forward ? "right" : "left"} center`
-  // Until the new page comes down, the old one beside it stays in view.
-  const under = forward ? oldLeft : oldRight
-  under.style.zIndex = "2"
-  const moves = [
-    lift.animate([{ transform: angle(0), filter: "none" }, { transform: angle(end), filter: "brightness(0.72)" }], { duration: 230, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "forwards" }),
-    land.animate([{ transform: angle(-end), filter: "brightness(0.72)" }, { transform: angle(0), filter: "none" }], { duration: 300, delay: 230, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "backwards" }),
-  ]
-  const finish = () => {
-    moves.forEach(move => { move.onfinish = null; move.cancel() })
-    for (const page of [lift, land, under]) page.style.cssText = ""
-    delete from.dataset.turning
-  }
-  moves[1].onfinish = finish
-  return finish
-}
-
 /** The argument: let me take you through it. A booklet for an interview or a call, turned page by page. */
 export function Walkthrough({ person }: DesignProps) {
   const ready = useSyncExternalStore(never, () => true, () => false)
@@ -222,12 +178,7 @@ export function Walkthrough({ person }: DesignProps) {
       const target = event.target as Element
       if (target !== document.body && !stage.current?.contains(target)) return
       event.preventDefault()
-      // A page with more to read scrolls first.
-      const spread = book.current?.children[shown.current]
-      const more = event.key.startsWith("Page") && spread && [spread, ...spread.children].find(box => /auto|scroll/.test(getComputedStyle(box).overflowY)
-        && (step > 0 ? box.scrollTop + box.clientHeight < box.scrollHeight - 2 : box.scrollTop > 2))
-      if (more) more.scrollBy({ top: step * more.clientHeight * 0.85 })
-      else open(shown.current + step)
+      if (!(event.key.startsWith("Page") && readOn(book.current?.children[shown.current], step))) open(shown.current + step)
     }
     window.addEventListener("keydown", press)
     return () => window.removeEventListener("keydown", press)
@@ -236,9 +187,8 @@ export function Walkthrough({ person }: DesignProps) {
   const lift = (event: TouchEvent) => {
     const start = touch.current, end = event.changedTouches[0]
     touch.current = null
-    if (!start) return
-    const x = end.clientX - start.x, y = end.clientY - start.y
-    if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) open(current + (x < 0 ? 1 : -1), false)
+    const step = start ? swiped(end.clientX - start.x, end.clientY - start.y) : 0
+    if (step) open(current + step, false)
   }
 
   const contents = <nav className={styles.contents} aria-label="Contents"><ul>{spreads.slice(1).map((spread, index) => <li key={spread.id}>
@@ -256,10 +206,10 @@ export function Walkthrough({ person }: DesignProps) {
     <nav className={styles.edge} aria-label="Pages" hidden={!ready}>
       {/* The edges of the pages, each in the colour of its paper. */}
       <ul ref={tabs}>{spreads.map((spread, index) => <li key={spread.id} data-current={index === current || undefined}>
-        <button type="button" data-paper={spread.paper} aria-label={spread.label} aria-current={index === current ? "page" : undefined} onClick={() => open(index)}>{index === current && spread.subject}</button>
+        <button type="button" data-paper={spread.paper} data-subject={spread.subject} aria-label={spread.label.startsWith(spread.subject) ? spread.label : `${spread.subject}: ${spread.label}`} aria-current={index === current ? "page" : undefined} onClick={() => open(index)}>{index === current && spread.subject}</button>
       </li>)}</ul>
-      <button type="button" disabled={current === 0} onClick={() => open(current - 1)}>Previous</button>
-      <button type="button" disabled={current === spreads.length - 1} onClick={() => open(current + 1)}>Next</button>
+      <button type="button" disabled={current === 0} onClick={() => open(current - 1, false)}>Previous</button>
+      <button type="button" disabled={current === spreads.length - 1} onClick={() => open(current + 1, false)}>Next</button>
     </nav>
     <p className={styles.live} aria-live="polite">{ready && spreads[current].label}</p>
   </main>

@@ -3,7 +3,8 @@ import assert from "node:assert/strict"
 import {names,toPerson,toSpan,web} from "../templates/five/person.ts"
 import {samples} from "../templates/five/samples.ts"
 import {toChart,toItems} from "../templates/five/path-chart.ts"
-import {split,toEvidence} from "../templates/five/evidence.ts"
+import {split} from "../templates/five/behaviour.ts"
+import {toEvidence} from "../templates/five/evidence.ts"
 import {toSpreads} from "../templates/five/booklet.ts"
 
 test("Dates become spans a chart can draw",()=>{

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist } from "next/font/google";
 import { SITE_NAME } from "@/lib/config/site";
 import "./globals.css";
 
@@ -8,29 +8,20 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const playfairDisplay = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+const description = "Turn your resume, LinkedIn and GitHub into a portfolio website you can download.";
 
 export const metadata: Metadata = {
   title: SITE_NAME,
-  description: "Turn your GitHub profile into a stunning portfolio in seconds with AI-powered insights.",
+  description,
   openGraph: {
     title: SITE_NAME,
-    description: "Turn your GitHub profile into a stunning portfolio in seconds with AI-powered insights.",
+    description,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: SITE_NAME,
-    description: "Turn your GitHub profile into a stunning portfolio in seconds with AI-powered insights.",
+    description,
   },
 };
 
@@ -42,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} antialiased`}
+        className={`${geistSans.variable} antialiased`}
       >
         {children}
       </body>

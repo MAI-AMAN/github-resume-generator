@@ -1,18 +1,20 @@
 # Portfolio Generator
 
-Portfolio Generator is an AI-powered portfolio generator that automatically creates beautiful developer portfolios from GitHub profiles. It fetches your GitHub data, uses AI to generate professional summaries and highlights, and presents everything in a modern, responsive portfolio website.
+Portfolio Generator turns a resume, a LinkedIn ID, a GitHub ID and an optional photo into a finished portfolio website. You check what was read, pick one of five designs and download the result as a single file that works on any web host.
 
 ## Features
 
-- **Automatic Portfolio Generation**: Enter any GitHub username and get a fully-featured portfolio instantly
-- **AI-Powered Content**: Uses Groq AI to generate professional summaries, highlights, and SEO-optimized descriptions
-- **GitHub Integration**: Fetches profile data, repositories, contribution graphs, and project statistics via GitHub GraphQL API
-- **Custom Share URLs**: Create memorable custom URLs for your portfolio (e.g., `yoursite.com/john-doe` instead of `yoursite.com/github-username`)
-- **Smart Caching**: Database-backed caching system for fast portfolio generation and reduced API calls
-- **SEO Optimized**: Dynamic metadata generation for better search engine visibility
-- **Responsive Design**: Works perfectly on all devices with dark mode support
-- **LinkedIn Integration**: Optional LinkedIn profile data fetching
-- **Live Project Screenshots**: Automatically captures and displays live screenshots of project homepages using Screenshot API
+- **Reads what you already have**: the resume and photo are read in your browser and are not uploaded. Projects come from GitHub
+- **A details screen**: correct the text, choose and order projects, and decide whether your email and location are shown
+- **Five designs**, each making a different argument for you:
+  - **Hello** puts your photo and your own words first
+  - **Feature** gives the page to your best project
+  - **Path** draws every job, project and degree to scale on one chart
+  - **Proof** links each skill to the work where you used it
+  - **Walkthrough** is a booklet to page through in an interview or a call
+- **Download**: one `index.html` with its styles, fonts and photo inside. It loads nothing from other servers and works offline
+- **Optional AI summary**: with a Groq key, the profile text is written from your GitHub activity
+- **Caching**: GitHub responses are kept in the database to save API calls
 
 ## How It Works
 
@@ -20,8 +22,8 @@ Portfolio Generator is an AI-powered portfolio generator that automatically crea
 2. **Data Fetching**: The system fetches profile, repositories, and contribution data from GitHub
 3. **AI Processing**: Groq AI analyzes the profile and generates professional summaries and highlights
 4. **Details Check**: The person corrects what was read, picks projects and decides whether to show their email and location
-5. **Portfolio Generation**: A complete portfolio page is generated with all sections
-6. **Custom URLs**: Users can create custom share URLs for easier sharing
+5. **Choose a Design**: The gallery shows all five designs with the person's own details, at computer and phone width
+6. **Download**: The finished website is saved as `index.html`, ready to upload to any web host
 
 ## Quick Start
 
@@ -107,14 +109,16 @@ github-resume-generator/
 │   │       └── route.ts          # Screenshot API endpoint
 │   ├── layout.tsx                 # Root layout
 │   └── page.tsx                   # Landing page
-├── components/
-│   ├── portfolio/                 # Portfolio-specific components
-│   │   ├── hero-section.tsx
-│   │   ├── share-button.tsx      # Share with custom URL creation
-│   │   ├── projects-section.tsx
-│   │   ├── project-image.tsx     # Project screenshot component with fallback
-│   │   └── ...
-│   └── ui/                        # Reusable UI components (Shadcn)
+├── components/                    # Sign-in button, user menu, page tracking
+├── templates/
+│   ├── details.tsx                # The "Check your details" screen
+│   ├── gallery.tsx                # The "Choose a design" screen
+│   ├── deck-data.ts               # Resume reading and details saved in the browser
+│   └── five/                      # The five designs
+│       ├── person.ts              # What a design may show
+│       ├── live.tsx               # A design with its Download button
+│       ├── download.tsx           # Builds the single-file website
+│       └── behaviour.ts           # What the designs do when used, shared with the download
 ├── lib/
 │   ├── config/
 │   │   └── settings.ts            # Environment configuration
@@ -171,16 +175,13 @@ All API endpoints require an `X-API-Key` header (except when `DEBUG=true`). The 
 
 ## Custom Share URLs
 
-Users can create custom URLs for their portfolios instead of using their GitHub username. For example, instead of `yoursite.com/github-username`, they can use `yoursite.com/john-doe`.
+A portfolio address can use a chosen name instead of the GitHub username, for example `yoursite.com/john-doe`. This is available through the API only; there is no screen for it at the moment.
 
 ### How It Works
 
-1. User clicks the Share button on their portfolio
-2. They can enter a custom slug (e.g., "john-doe")
-3. The system validates the slug format and checks availability
-4. If available, the user can register it
-5. The custom URL is stored in the database and mapped to their GitHub username
-6. Visiting the custom URL resolves to the GitHub username and displays the portfolio
+1. `POST /api/custom-url/check` validates the name and says whether it is free
+2. `POST /api/custom-url/register` stores it with the GitHub username
+3. Visiting the address shows that person's public GitHub profile. Details edited on the details screen stay in the browser they were entered in
 
 ### Validation Rules
 
@@ -227,7 +228,7 @@ npx prisma db push
 
 - **Framework**: Next.js 16 with App Router
 - **Language**: TypeScript
-- **UI**: Tailwind CSS + Shadcn/ui components
+- **UI**: CSS modules and Tailwind CSS
 - **AI**: Vercel AI SDK with Groq provider (Llama 3.1 8B)
 - **Database**: PostgreSQL with Prisma ORM
 - **API**: GitHub GraphQL API

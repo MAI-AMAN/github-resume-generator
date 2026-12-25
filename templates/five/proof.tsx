@@ -4,7 +4,8 @@ import { useRef, type CSSProperties } from "react"
 import { Archivo } from "next/font/google"
 import { crop } from "../deck-data"
 import type { DesignProps } from "."
-import { lineFor, lines, split, toEvidence, wallSize, type Item } from "./evidence"
+import { split } from "./behaviour"
+import { lineFor, lines, toEvidence, wallSize, type Item } from "./evidence"
 import { setHash, useHash } from "./use-hash"
 import styles from "./proof.module.css"
 
@@ -31,12 +32,12 @@ function Record({ title, items, skill }: { title: string, items: Item[], skill?:
       const about = [item.title && item.place, item.dates].filter(Boolean).join(", ")
       return <li key={index}>
         <div>
-          {(item.title || item.place) && <h3><Marked text={item.title || item.place} skill={skill}/></h3>}
+          {(item.title || item.place) && <h3 data-words=""><Marked text={item.title || item.place} skill={skill}/></h3>}
           {about && <p>{about}</p>}
         </div>
         <div>
-          {lines(item.text).map((line, at) => <p key={at}><Marked text={line} skill={skill}/></p>)}
-          {item.tools.length > 0 && <p><Marked text={item.tools.join(", ")} skill={skill}/></p>}
+          {lines(item.text).map((line, at) => <p key={at} data-words=""><Marked text={line} skill={skill}/></p>)}
+          {item.tools.length > 0 && <p data-words=""><Marked text={item.tools.join(", ")} skill={skill}/></p>}
           <Links item={item}/>
         </div>
       </li>
@@ -90,7 +91,7 @@ export function Proof({ person }: DesignProps) {
           {person.location && <span>{person.location}</span>}
         </address>
       </div>
-      {proven.length > 0 ? <div ref={sheet} className={styles.sheet}>
+      {proven.length > 0 ? <div ref={sheet} className={styles.sheet} data-evidence="">
         <p className={styles.live} aria-live="polite">{active && `${active.skill}: ${active.items.map(item => item.title || item.place).filter(Boolean).join(", ")}`}</p>
         {/* Every list keeps its place, so choosing a skill never moves the page. */}
         {proven.map(one => <ul key={one.skill} data-on={one === active || undefined}>{one.items.map((item, index) => {
